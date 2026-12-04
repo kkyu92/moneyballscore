@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — polish-ui(lite): DESIGN.md token vs 컴포넌트 hex grep drift 0건 (cycle 4253, 2026-12-04)
+
+- hex 리터럴 전부 DESIGN.md 토큰 또는 SNS 브랜드색. prod 402 지속. 코드 변경 없음.
+
 ## ➖ RETRO-ONLY — review-code(heavy): 4250 mask-leak twin 스윕 drift 0건 (cycle 4252, 2026-12-04)
 
 - apps/packages 비전역 .replace 전수(전부 ^/$ anchored)·BANNED_PATTERNS .test(non-global)·telegram escapeAndCap 엔티티 절단 검증, drift 0건. prod 402 지속(사용자 Vercel 조치 필요). next_n=29.
