@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — fix-incident(lite): prod 402 지속 재확인, 알림 실패 전부 402 파생 (cycle 4255, 2026-12-04)
+
+- curl prod HTTP 402, heartbeat-stale/deploy-drift/indexnow/runtime-error/health alert 실패 전부 402 파생, CI Failure Dispatch skipped. 신규 incident 0건. prod 402 지속(사용자 Vercel 조치 필요). next_n=26.
+
 ## ➖ RETRO-ONLY — polish-ui(lite): DESIGN.md token vs 컴포넌트 hex grep drift 0건 (cycle 4253, 2026-12-04)
 
 - hex 리터럴 전부 DESIGN.md 토큰 또는 SNS 브랜드색. prod 402 지속. 코드 변경 없음.
