@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — operational-analysis(lite): harness 재실행 n=448 불변 (cycle 4256, 2026-12-04)
+
+- CE n=401 / 비CE n=47 동일(KBO 시즌 종료 + CREDIT_EXHAUSTED 지속). lotto picks 12-05 존재·cron 정상. prod 402 지속. 코드 변경 없음. next_n=25.
+
 ## ➖ RETRO-ONLY — fix-incident(lite): prod 402 지속 재확인, 알림 실패 전부 402 파생 (cycle 4255, 2026-12-04)
 
 - curl prod HTTP 402, heartbeat-stale/deploy-drift/indexnow/runtime-error/health alert 실패 전부 402 파생, CI Failure Dispatch skipped. 신규 incident 0건. prod 402 지속(사용자 Vercel 조치 필요). next_n=26.
