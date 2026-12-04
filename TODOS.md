@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — lotto(lite): cron 산출물 정상 확인 (cycle 4259, 2026-12-04)
+
+- picks 12-05 cron 박제(#3253), lotto-pick/result-update 최근 run success, count_smoke 유효 7,716,994 / 제거 428,066 (5.26%, 256 rules). 수동 개입 불필요. 코드 변경 없음. next_n=22.
+
 ## ➖ RETRO-ONLY — operational-analysis(lite): harness 재실행 n=448 불변 (cycle 4256, 2026-12-04)
 
 - CE n=401 / 비CE n=47 동일(KBO 시즌 종료 + CREDIT_EXHAUSTED 지속). lotto picks 12-05 존재·cron 정상. prod 402 지속. 코드 변경 없음. next_n=25.
