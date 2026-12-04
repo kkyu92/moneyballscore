@@ -206,7 +206,7 @@ function isKoreanAdjectivalSuffix(word: string): boolean {
 // highConfidencePattern 의 verb 매칭 path 가드.
 const KOREAN_PARTICLE_END_CHARS = new Set([
   '이', '가', '은', '는', '을', '를', '도', '만', '지', '까', '서', '에',
-  '의', '와', '과', '께', '서', '나', '며',
+  '의', '와', '과', '께', '나', '며',
 ]);
 function endsWithKoreanParticle(word: string): boolean {
   return word.length === 3 && KOREAN_PARTICLE_END_CHARS.has(word[2]);
@@ -601,7 +601,7 @@ export function validateJudgeReasoning(
 // teamSpecific / modelWeakness 는 apps/moneyball 의 /analysis/game/[id] 페이지와
 // DebateTimeline 컴포넌트에 그대로 노출되는 사용자 가시 자유 텍스트인데도, LLM 이 실제
 // 주입받은 PredictionHistory 수치(총 예측 수/적중률/팀별 적중률 등)와 다른 숫자를
-// 지어내도 판사/팀 에이전트와 달리 아무 것도 걷러내지 못했다.
+// 지어내도 판사/팀 에이전트와 달리 아무 것도 걸러내지 못했다.
 //
 // calibration-agent 는 GameContext(로스터) 를 안 받으므로 checkInventedPlayerNames /
 // checkClaimTypes 는 재사용 불가 — validateJudgeReasoning 이 자유 텍스트 reasoning 에
@@ -669,8 +669,9 @@ export function maskViolatedReasoning(
         masked = masked.split(name).join(MASK_INVENTED_PLAYER);
       }
     } else if (v.type === 'banned_phrase') {
+      // 전역 치환 — 비전역 replace 는 첫 출현만 mask 해 같은 금칙어 2회째가 사용자 가시 leak.
       for (const { pattern } of BANNED_PATTERNS) {
-        masked = masked.replace(pattern, MASK_BANNED_PHRASE);
+        masked = masked.replace(new RegExp(pattern.source, 'g'), MASK_BANNED_PHRASE);
       }
     }
   }

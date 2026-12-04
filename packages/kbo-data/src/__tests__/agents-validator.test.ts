@@ -1059,3 +1059,12 @@ describe('KOREAN_FAMILY_NAMES (cycle 132 silent drift 회귀 가드)', () => {
   });
 });
 
+
+describe('maskViolatedReasoning — 금칙어 반복 출현 (cycle 4250)', () => {
+  it('같은 금칙어가 2회 나와도 전부 mask (사용자 가시 leak 차단)', () => {
+    const t = '집중력이 좋다. 집중력 유지가 관건.';
+    const masked = maskViolatedReasoning(t, checkBannedPhrases(t));
+    expect(masked).not.toContain('집중력');
+    expect(masked.match(/\[검증실패:금칙어\]/g)?.length).toBe(2);
+  });
+});
