@@ -21949,3 +21949,8 @@ ce-cohort harness 재실행: n=448 (CE 401 / 비CE 47) 불변. KBO 시즌 종료
 - [x] cycle 4239 — lotto(lite) cron 정상·picks 11-28/results 11-21 최신, prod 402 지속 RETRO-ONLY
 - [x] cycle 4240 — fix-incident(lite) prod 402 지속 재확인(curl), 신규 incident 0 RETRO-ONLY
 - cycle 4254 review-code(lite): type-check/lint 7/7 green, drift 0건, prod 402 지속(사용자 조치 대기)
+
+## ➖ RETRO-ONLY — review-code(heavy): validator.ts/shared index.ts 재감사 drift 0건 (cycle 4257, 2026-12-04)
+
+- maskViolatedReasoning 전역 치환(244dd490) BANNED_PATTERNS flag 없음 확인 → 안전. 코드 변경 없음. next_n=24.
+
