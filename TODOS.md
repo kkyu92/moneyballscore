@@ -1,3 +1,7 @@
+## ✅ SUCCESS — review-code(heavy): shared/index.ts 1850-2650 전수감사, CE_DETECT_THRESHOLD/CE_MIN_SAMPLES 주석 경로 drift 수정 (cycle 4242, 2026-12-04)
+
+- cycle 2534 fix 가 /analysis simplifiedMode 를 analysis-data.ts(detectSimplifiedMode)로 이관 + predictions/[date]/page.tsx 를 import 공유 전환했으나 index.ts 주석은 여전히 stale 경로(app/analysis/page.tsx, app/predictions/[date]/page.tsx) 명시, 실제 3번째 inline 구현(about/page.tsx)은 주석 누락. 실코드 동작엔 영향 없음(주석만 stale) — 주석 정정 커밋(77630320), test 218 pass + typecheck clean, R4 직접 main 커밋+push. index.ts 2650-3475 잔여. prod 402 지속(사용자 Vercel 조치 필요). 사용자 `/develop-cycle 40` 명시적 재호출로 cycle 4241 hard-stop(next_n=0) 재개(cycle 3612 패턴). next_n=39.
+
 ## ➖ RETRO-ONLY — review-code(heavy): shared/index.ts 1400-1850 상수·사용처 정합, drift 0건 (cycle 4241, 2026-11-24)
 
 - LLM_RETRY_BACKOFF_MS(.length+1)·LOTTO_FETCH_TIMEOUT_*·COPY_FEEDBACK_RESET_MS·LOTTO_RULE_COUNT(=rules_total 256)·ISR 리터럴 대조, drift 0건. index.ts 1850-3475 잔여. prod 402 지속(사용자 Vercel 조치 필요). **ship-0 PARTIAL_STREAK=10 + dry-spell 24h 경과(STRUCTURAL_DRY_SPELL_NEW) → hard stop, next_n=0. 사용자 재개 결정 대기.**
