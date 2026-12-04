@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — review-code(heavy): 4250 mask-leak twin 스윕 drift 0건 (cycle 4252, 2026-12-04)
+
+- apps/packages 비전역 .replace 전수(전부 ^/$ anchored)·BANNED_PATTERNS .test(non-global)·telegram escapeAndCap 엔티티 절단 검증, drift 0건. prod 402 지속(사용자 Vercel 조치 필요). next_n=29.
+
 ## ➖ RETRO-ONLY — skill-evolution(phase 71, 105th): 4201-4250 분포 박제, 신규 룰 X (cycle 4251, 2026-12-04)
 
 - success 6/50(12%) 반등, retro 중복·결손 0, PASS_ship 3171(+6). SKILL.md milestone→4300, MIGRATION-PATH phase 71 append. prod 402 지속(사용자 Vercel 조치 필요). next_n=30.
