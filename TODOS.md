@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — info-architecture-review(lite): breadcrumb 누락 페이지 감사, drift 0건 (cycle 4247, 2026-12-04)
+
+- page.tsx 111개 중 Breadcrumb 미사용 = reviews/weekly·monthly(redirect), community/settings/login(noindex 스텁), debug/*(내부) 뿐 — 현 IA 충분. lotto picks 12-05/results 11-28 정상. prod 402 지속(사용자 Vercel 조치 필요). next_n=34.
+
 ## ✅ SUCCESS — review-code(heavy): shared/index.ts 1850-2650 전수감사, CE_DETECT_THRESHOLD/CE_MIN_SAMPLES 주석 경로 drift 수정 (cycle 4242, 2026-12-04)
 
 - cycle 2534 fix 가 /analysis simplifiedMode 를 analysis-data.ts(detectSimplifiedMode)로 이관 + predictions/[date]/page.tsx 를 import 공유 전환했으나 index.ts 주석은 여전히 stale 경로(app/analysis/page.tsx, app/predictions/[date]/page.tsx) 명시, 실제 3번째 inline 구현(about/page.tsx)은 주석 누락. 실코드 동작엔 영향 없음(주석만 stale) — 주석 정정 커밋(77630320), test 218 pass + typecheck clean, R4 직접 main 커밋+push. index.ts 2650-3475 잔여. prod 402 지속(사용자 Vercel 조치 필요). 사용자 `/develop-cycle 40` 명시적 재호출로 cycle 4241 hard-stop(next_n=0) 재개(cycle 3612 패턴). next_n=39.
