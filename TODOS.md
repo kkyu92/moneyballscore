@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — skill-evolution(phase 71, 105th): 4201-4250 분포 박제, 신규 룰 X (cycle 4251, 2026-12-04)
+
+- success 6/50(12%) 반등, retro 중복·결손 0, PASS_ship 3171(+6). SKILL.md milestone→4300, MIGRATION-PATH phase 71 append. prod 402 지속(사용자 Vercel 조치 필요). next_n=30.
+
 ## ➖ RETRO-ONLY — info-architecture-review(lite): breadcrumb 누락 페이지 감사, drift 0건 (cycle 4247, 2026-12-04)
 
 - page.tsx 111개 중 Breadcrumb 미사용 = reviews/weekly·monthly(redirect), community/settings/login(noindex 스텁), debug/*(내부) 뿐 — 현 IA 충분. lotto picks 12-05/results 11-28 정상. prod 402 지속(사용자 Vercel 조치 필요). next_n=34.
