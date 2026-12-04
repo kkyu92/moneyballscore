@@ -7,7 +7,7 @@ import {
   TOPFACTOR_COMPLETE_IMPACT,
 } from '@moneyball/shared';
 
-// wave-471: 분析 목록 메인 게임 카드 topFactors 배지 impact %p 수치 표시
+// wave-471: 분석 목록 메인 게임 카드 topFactors 배지 impact %p 수치 표시
 
 const sharedSrc = readFileSync(
   join(__dirname, '../../../../../packages/shared/src/index.ts'),
