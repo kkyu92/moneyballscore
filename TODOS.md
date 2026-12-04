@@ -21954,3 +21954,6 @@ ce-cohort harness 재실행: n=448 (CE 401 / 비CE 47) 불변. KBO 시즌 종료
 
 - maskViolatedReasoning 전역 치환(244dd490) BANNED_PATTERNS flag 없음 확인 → 안전. 코드 변경 없음. next_n=24.
 
+
+## ➖ RETRO-ONLY — info-architecture-review(lite): breadcrumb/sitemap 정합 drift 0건 (cycle 4258, 2026-12-04)
+- page.tsx 111개 중 Breadcrumb 부재 18개 전부 redirect-only/debug/noindex/홈·login·settings — 실결손 0. sitemap 정합. prod 402 지속(사용자 조치 대기). 코드 변경 없음.
