@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — fix-incident(lite): prod 402 지속, ship-0 hard stop (cycle 4260, 2026-12-04)
+
+- prod HTTP 402, deploy-drift-alert 3일 연속 실패(402 파생). 신규 incident 0건. PARTIAL_STREAK=10 + dry-spell 24h 경과 → next_n=0. 사용자 Vercel 결제/한도 조치 필요.
+
 ## ➖ RETRO-ONLY — lotto(lite): cron 산출물 정상 확인 (cycle 4259, 2026-12-04)
 
 - picks 12-05 cron 박제(#3253), lotto-pick/result-update 최근 run success, count_smoke 유효 7,716,994 / 제거 428,066 (5.26%, 256 rules). 수동 개입 불필요. 코드 변경 없음. next_n=22.
