@@ -1121,7 +1121,7 @@ interface Rule {
   hi: (s: Stats) => number | null;  // null = no upper bound
 }
 
-const RULES: Rule[] = [
+const ALL_RULES: Rule[] = [
   // ── 기본 분포 ──────────────────────────────────────────────────────────────
   { name: '합계',              get: (n)=>sumNums(n),      lo:s=>s.sumMin,      hi:s=>s.sumMax },
   { name: '스팬',              get: (n)=>numRange(n),     lo:s=>s.rangeMin,    hi:s=>s.rangeMax },
@@ -1425,6 +1425,23 @@ const RULES: Rule[] = [
     hi: (s: Stats) => s.lastDigMax[d],
   }))),
 ];
+
+// rolling-OOS(1153~1252회, 각 회차를 "직전 회차까지"의 경계로 검사)에서 실제 1등 조합을 배제한 적이 있는 규칙.
+// 경계가 역대 min/max 라 새 극값이 나오면 깨지고, 깨진 뒤엔 경계가 자동으로 늘어나 in-sample 검사론 다시 PASS 로 보이므로
+// 결과 파일의 "N/N PASS" 만으론 드러나지 않았음. 100회 중 14회차(14%)가 이 규칙들 때문에 1등 확률 0 상태로 추천됨.
+const OOS_RETIRED_RULES = new Set<string>([
+  '자리수세제곱합', '자리수네제곱합', '중심거리합', 'mod33 합', '자리수합', '자리수합 합', '자리수제곱합',
+  '중간3분의1합(16-30)', 'mod31 합', '구간[20-29] 개수', '최댓값(pos6)', '상위2개합(p5+6)', 'n[2]+n[5] 합',
+  '세제곱합', '위치제곱가중합(오름)', '피보나치가중합', '세제곱수가중합', '2거듭제곱가중합', '오각수가중합',
+  '3거듭제곱가중합', '육각수가중합', '4거듭제곱가중합', '칠각수가중합', '5거듭제곱가중합', '팔각수가중합',
+  '6거듭제곱가중합', '구각수가중합', '1의자리 합', '자리수다섯제곱합', '자리수여섯제곱합', '자리수일곱제곱합',
+  'mod43 합', 'gpf(최대소인수) 합', 'popcount 합', 'mod17 합', 'mod23 합', 'gap[0]+gap[3]', 'mod4 합',
+  'mod29 합', 'mod7 합',
+]);
+const RULES: Rule[] = ALL_RULES.filter((r) => !OOS_RETIRED_RULES.has(r.name));
+if (RULES.length !== ALL_RULES.length - OOS_RETIRED_RULES.size) {
+  throw new Error(`OOS_RETIRED_RULES 이름 불일치: ALL ${ALL_RULES.length} - retired ${OOS_RETIRED_RULES.size} ≠ active ${RULES.length}`);
+}
 
 function checkRule(nums: number[], rule: Rule, stats: Stats): { pass: boolean; val: number } {
   const val = rule.get(nums, stats);
@@ -1932,7 +1949,7 @@ function buildModerateCandidates(
   return { picks, poolSize: candidates.length, attempts };
 }
 
-// ─── VERIFY ALL RULES (256 rules 전수 재검증) ──────────────────────────────
+// ─── VERIFY ALL RULES (활성 RULES 전수 재검증) ──────────────────────────────
 
 function verifyAllRules(picks: PickEntry[], stats: Stats): { allPass: boolean; failures: Array<{ idx: number; nums: number[]; failedRules: string[] }> } {
   const failures: Array<{ idx: number; nums: number[]; failedRules: string[] }> = [];
@@ -2023,7 +2040,7 @@ function pickMdModerate(rounds: LottoRound[], stats: Stats): void {
 **필터링 룰**: ${RULES.length}개 100% 규칙 (cycle 444 saturation)
 **조합 풀**: ${total.toLocaleString()} → 유효 ${valid.toLocaleString()} (${elimPct}% 제거) → score cutoff ${poolSize.toLocaleString()}
 **데이터 캐시**: 1~${rounds.length}회차
-**256 rules 전수 재검증**: ${verify.allPass ? '✓ 50/50 PASS' : `✗ ${verify.failures.length} FAIL`}
+**${RULES.length} rules 전수 재검증**: ${verify.allPass ? '✓ 50/50 PASS' : `✗ ${verify.failures.length} FAIL`}
 
 ## 50세트 전체
 
@@ -2078,7 +2095,7 @@ function pickMdMix(rounds: LottoRound[], stats: Stats): void {
   }
   const shuffled = indices.map(i => ({ pick: merged[i], src: sources[i] }));
 
-  // 256 rules 전수 재검증
+  // 활성 RULES 전수 재검증
   const verify = verifyAllRules(shuffled.map(s => s.pick), stats);
   const { valid, total } = countValid(stats);
   const elimPct = ((1 - valid / total) * 100).toFixed(2);
@@ -2099,7 +2116,7 @@ function pickMdMix(rounds: LottoRound[], stats: Stats): void {
 **조합 풀**: ${total.toLocaleString()} → 유효 ${valid.toLocaleString()} (${elimPct}% 제거)
 **source 풀**: unique ${uniqueResult.poolSize.toLocaleString()} / moderate ${moderateResult.poolSize.toLocaleString()} / balanced ${balancedResult.poolSize.toLocaleString()}
 **데이터 캐시**: 1~${rounds.length}회차
-**256 rules 전수 재검증**: ${verify.allPass ? `✓ ${shuffled.length}/${shuffled.length} PASS — 모든 조합 100% 규칙 통과` : `✗ ${verify.failures.length} FAIL`}
+**${RULES.length} rules 전수 재검증**: ${verify.allPass ? `✓ ${shuffled.length}/${shuffled.length} PASS — 모든 조합 100% 규칙 통과` : `✗ ${verify.failures.length} FAIL`}
 ${verify.failures.length > 0 ? `\n**FAIL 상세**:\n${verify.failures.map(f => `- #${f.idx} [${f.nums.join(' ')}] — ${f.failedRules.join(', ')}`).join('\n')}\n` : ''}
 
 ## 3 strategy tradeoff
@@ -2360,7 +2377,7 @@ async function main() {
       });
     }
 
-    // 256 rules OOS
+    // 활성 RULES OOS
     let passed = 0;
     let failed = 0;
     for (const rule of RULES) {
@@ -2390,7 +2407,7 @@ async function main() {
     const md = `# ${targetDate} (토) ${drwNo}회 OOS 검증 결과 — 4 variant
 
 **추첨 결과**: ${winning.join(' ')}
-**256 rules OOS**: PASS ${passed} / FAIL ${failed} (${failed === 0 ? '100% 통과' : `${((failed / RULES.length) * 100).toFixed(1)}% fail`})
+**${RULES.length} rules OOS**: PASS ${passed} / FAIL ${failed} (${failed === 0 ? '100% 통과' : `${((failed / RULES.length) * 100).toFixed(1)}% fail`})
 
 ## 4 variant 매칭 분포
 
@@ -2414,14 +2431,14 @@ JSON: {"draw": ${drwNo}, "passed_rules": ${passed}, "failed_rules": ${failed}, "
     const outPath = join(__dirname, '..', 'apps', 'moneyball', 'data', 'lotto-picks', `${targetDate}-oos-multi.md`);
     writeFileSync(outPath, md);
     console.log(`박제: ${outPath}`);
-    console.log(`회차: ${drwNo} / 4 variant 매칭 분포 + 256 rules PASS ${passed}/FAIL ${failed}`);
+    console.log(`회차: ${drwNo} / 4 variant 매칭 분포 + ${RULES.length} rules PASS ${passed}/FAIL ${failed}`);
     return;
   }
 
   // result-md — 추첨 후 새벽 자동 결과 정리 (2026-06-29 사용자 요청, cycle 1403)
   // 입력: drawNo (선택, 미지정 시 latest+1 자동) — fetchRoundFromAPI 로 결과 fetch
   // 출력: apps/moneyball/data/lotto-results/<drawDate>.md
-  // 내용: 당첨 번호 / top10 1등 포함 여부 / 등위별 매칭 / 256 룰 PASS / 1등 미포함 시 차원별 비교
+  // 내용: 당첨 번호 / top10 1등 포함 여부 / 등위별 매칭 / 활성 룰 rolling-OOS PASS / 1등 미포함 시 차원별 비교
   if (mode === 'result-md') {
     const targetDrwNo = process.argv[3] ? Number(process.argv[3]) : await getLatestRound();
     if (!targetDrwNo || Number.isNaN(targetDrwNo)) {
@@ -2523,13 +2540,15 @@ JSON: {"draw": ${drwNo}, "passed_rules": ${passed}, "failed_rules": ${failed}, "
     const topPicks = pickRows.slice(0, LOTTO_TOP_PICK_COUNT);
     const topPickHas1st = topPicks.some(p => p.nums.every(n => winningSet.has(n)));
 
-    // 256 rules
+    // 규칙 검증 — 반드시 "직전 회차까지"의 경계로 검사 (rolling-OOS).
+    // 전체 stats 는 이미 이번 회차를 포함하므로 그걸로 검사하면 min/max 경계상 항상 PASS = 무의미.
+    const oosStats = computeStats(rounds.filter((r) => r.round < targetDrwNo));
     let rulePassed = 0, ruleFailed = 0;
     const ruleFailures: { name: string; val: number; lo: number | null; hi: number | null }[] = [];
     for (const rule of RULES) {
-      const { pass, val } = checkRule(winning, rule, stats);
+      const { pass, val } = checkRule(winning, rule, oosStats);
       if (pass) rulePassed++;
-      else { ruleFailed++; ruleFailures.push({ name: rule.name, val, lo: rule.lo(stats), hi: rule.hi(stats) }); }
+      else { ruleFailed++; ruleFailures.push({ name: rule.name, val, lo: rule.lo(oosStats), hi: rule.hi(oosStats) }); }
     }
 
     // 1등 미포함 시 차원별 비교 (top10 평균 vs 당첨 번호)
@@ -2567,7 +2586,7 @@ JSON: {"draw": ${drwNo}, "passed_rules": ${passed}, "failed_rules": ${failed}, "
 | 스팬 (max-min) | ${winSpan} | ${mean(topSpans).toFixed(1)} | ${(winSpan - mean(topSpans)).toFixed(1)} |
 | 최대 인접 간격 | ${winMaxGap} | ${mean(topMaxGaps).toFixed(1)} | ${(winMaxGap - mean(topMaxGaps)).toFixed(1)} |
 
-**256 규칙 PASS 여부**: ${ruleFailed === 0 ? `당첨 번호 자체는 256/256 PASS — 추천 score sort 가 1등 분포 매핑과 어긋난 것일 뿐, 룰 자체는 정상.` : `${ruleFailed}개 룰 FAIL — 룰 경계 재검토 필요.`}
+**${RULES.length} 규칙 PASS 여부 (직전 회차까지 경계 기준)**: ${ruleFailed === 0 ? `당첨 번호 자체는 ${RULES.length}/${RULES.length} PASS — 추천 score sort 가 1등 분포 매핑과 어긋난 것일 뿐, 룰 자체는 정상.` : `${ruleFailed}개 룰 FAIL — 이 회차는 필터가 실제 1등 조합을 배제했음. 해당 룰 OOS_RETIRED_RULES 편입 검토.`}
 ${ruleFailures.length > 0 ? `\n**FAIL 룰**: ${ruleFailures.map(f => `${f.name} (val=${f.val}, 범위=[${f.lo ?? '-∞'}, ${f.hi ?? '+∞'}])`).join(', ')}` : ''}
 `;
 
@@ -2576,7 +2595,7 @@ ${ruleFailures.length > 0 ? `\n**FAIL 룰**: ${ruleFailures.map(f => `${f.name} 
 ## 당첨 번호
 **${winning.join(' ')}** (보너스: ${round.bonus})
 
-## 256 룰 검증
+## ${RULES.length} 룰 검증 (rolling-OOS — 직전 회차까지의 경계로 검사)
 - **${rulePassed}/${RULES.length} PASS** ${ruleFailed === 0 ? '— 모든 규칙 경계 정상' : `— ${ruleFailed}개 FAIL`}
 
 ## ${pickRows.length}세트 매칭 분석
@@ -2601,7 +2620,7 @@ JSON: {"draw": ${targetDrwNo}, "winning": [${winning.join(',')}], "bonus": ${rou
     const outPath = join(resultsDir, `${drawDate}.md`);
     writeFileSync(outPath, md);
     console.log(`박제: ${outPath}`);
-    console.log(`회차: ${targetDrwNo} / 당첨 ${winning.join(' ')} / 매칭 1등 ${tierCounts.tier1} / 5등 ${tierCounts.tier5} / 256 룰 PASS ${rulePassed}/${ruleFailed}`);
+    console.log(`회차: ${targetDrwNo} / 당첨 ${winning.join(' ')} / 매칭 1등 ${tierCounts.tier1} / 5등 ${tierCounts.tier5} / ${RULES.length} 룰 PASS ${rulePassed}/${ruleFailed}`);
     return;
   }
 
