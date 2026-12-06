@@ -22040,3 +22040,7 @@ ce-cohort harness 재실행: n=448 (CE 401 / 비CE 47) 불변. KBO 시즌 종료
 ## ➖ RETRO-ONLY — review-code(lite): test/type-check green drift 0건 (cycle 4283, 2026-12-06)
 
 - pnpm test 4/4 + type-check pass. 코드 변경 없음. prod 402 지속(사용자 Vercel 조치 필요). next_n=17.
+
+## ➖ RETRO-ONLY — lotto(lite): cron 정상 확인 drift 0건 (cycle 4284, 2026-12-06)
+
+- lotto-pick-update(12-01) / lotto-result-update(12-06) success, picks·results 12-05 최신. 12-12 picks = 화요일 cron 대기. 코드 변경 없음. next_n=16.
