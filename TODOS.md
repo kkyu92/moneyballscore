@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — polish-ui(lite): src 변경 0건 drift 0건 (cycle 4296, 2026-12-06)
+
+- apps/moneyball/src·DESIGN.md 12-04 이후 커밋 0건, drift 0. prod 402 지속(사용자 Vercel 조치 필요). 코드 변경 없음. next_n=5.
+
 ## ➖ RETRO-ONLY — review-code(lite): src 변경 0건 drift 0건 (cycle 4294, 2026-12-06)
 
 - apps/packages 12-04 이후 커밋 lotto 데이터·룰뿐, drift 0건. prod 402 지속(사용자 Vercel 조치 필요). 코드 변경 없음. next_n=7.
