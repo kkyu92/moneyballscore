@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — explore-idea(lite): organic idea 부재 (cycle 4300, 2026-12-06)
+
+- saturation 13/15 충족하나 issues 0 / plans 0 / Next-Up 부재 / DESIGN.md 12d 신선 → spec 없음. prod 402 지속(사용자 Vercel 조치 필요). milestone 4300 skill-evolution marker 박제. 코드 변경 없음. next_n=1.
+
 ## ➖ RETRO-ONLY — lotto(lite): cron 정상 확인 (cycle 4299, 2026-12-06)
 
 - picks 12-05 / results 12-05 최신, lotto-pick-update cron 12-01 success(다음 화 12-08), drift 0건. prod 402 지속(사용자 Vercel 조치 필요). 코드 변경 없음. next_n=2.
