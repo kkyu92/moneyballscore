@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — op-analysis(lite): n=448 불변 (cycle 4292, 2026-12-06)
+
+- ce-cohort harness n=448 (CE 401 / 비CE 47) 불변, 격차 8.0pp, KBO 시즌 종료 지속. prod 402 지속(사용자 Vercel 조치 필요). 코드 변경 없음. next_n=9.
+
 ## ➖ RETRO-ONLY — fix-incident(lite): prod 402 불변 (cycle 4291, 2026-12-06)
 
 - `curl -I` HTTP 402 `x-vercel-error: DEPLOYMENT_DISABLED` 동일, CI Failure Dispatch 전부 skipped. 코드 변경 없음. 사용자 Vercel 조치 필요. next_n=9.
