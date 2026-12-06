@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — info-arch(lite): 신규 라우트 0건 (cycle 4293, 2026-12-06)
+
+- page.tsx 7일 신규 0, src 12-04 이후 커밋 0, IA drift 0건. prod 402 지속(사용자 Vercel 조치 필요). 코드 변경 없음. next_n=8.
+
 ## ➖ RETRO-ONLY — op-analysis(lite): n=448 불변 (cycle 4292, 2026-12-06)
 
 - ce-cohort harness n=448 (CE 401 / 비CE 47) 불변, 격차 8.0pp, KBO 시즌 종료 지속. prod 402 지속(사용자 Vercel 조치 필요). 코드 변경 없음. next_n=9.
