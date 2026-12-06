@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — review-code(heavy): shared/index.ts 2650-3478 전수감사 완료, drift 0건 (cycle 4261, 2026-12-06)
+
+- 10팩터 duel 상수군(H2H/SP FIP/xFIP/wOBA/불펜/SFR/WAR/구장/수렴픽 임계) 전부 callsite 주석 vs 실 grep 대조, drift 0건. cycle 4241(1400-1850)+4242(1850-2650 fix)+본 cycle(2650-3478=EOF) = index.ts 전체 전수감사 완료. 사용자 `/develop-cycle 40` 재호출로 cycle 4260 hard-stop(dry-spell 24h 경과) 재개(cycle 3612/4241 패턴). prod 402 지속(사용자 Vercel 조치 필요). next_n=39.
+
 ## ➖ RETRO-ONLY — fix-incident(lite): prod 402 지속, ship-0 hard stop (cycle 4260, 2026-12-04)
 
 - prod HTTP 402, deploy-drift-alert 3일 연속 실패(402 파생). 신규 incident 0건. PARTIAL_STREAK=10 + dry-spell 24h 경과 → next_n=0. 사용자 Vercel 결제/한도 조치 필요.
