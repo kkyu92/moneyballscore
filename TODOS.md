@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — fix-incident(lite): vercel CLI usage API 불가 (cycle 4277, 2026-12-06)
+
+- vercel CLI 인증 OK(whoami) 이나 `/v1/usage`·`/v1/billing/charges` 400/404 — Hobby 플랜 usage API 접근 불가, CPU 주범 CLI 특정 불가(대시보드 Usage 탭 필요). prod 402 지속. 코드 변경 없음. next_n=23.
+
 ## ➖ RETRO-ONLY — fix-incident(lite): prod 402 CPU 주범 정적 스캔 (cycle 4276, 2026-12-06)
 
 - 정적 스캔: middleware matcher 가 `/_next/static|image|favicon` 외 전 경로(api·prefetch 포함) 실행, force-dynamic page 는 search + debug/* 8개뿐, GH Actions cron 은 시간당 health/drift/runtime 핑 3종 + 일/주 단위(고빈도 live-update cron 없음). 정적 분석만으론 Active CPU 주범 특정 불가 — Vercel Usage 대시보드(함수별 CPU) 필요(Vercel MCP 미인증). prod 402 지속. 코드 변경 없음. next_n=24.
