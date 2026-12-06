@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — polish-ui(lite): src 변경 0건 drift 0건 (cycle 4272, 2026-12-06)
+
+- apps/moneyball/src·DESIGN.md 12-04 이후 커밋 0건 → cycle 4253 hex drift 0 유효. prod 402 지속(사용자 Vercel 조치 필요). 코드 변경 없음. next_n=28.
+
 ## ➖ RETRO-ONLY — fix-incident(lite): prod 402 DEPLOYMENT_DISABLED 불변 (cycle 4271, 2026-12-06)
 
 - curl prod HTTP/2 402, CI Failure Dispatch 전부 skipped, 신규 incident 0건. 코드 변경 없음. 사용자 Vercel 조치 필요. next_n=29.
