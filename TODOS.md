@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — polish-ui(lite): src 변경 0건 drift 0건 (cycle 4281, 2026-12-06)
+
+- apps/moneyball/src·DESIGN.md 12-04 이후 커밋 0건, hex drift 0 유효. prod 402 지속(사용자 Vercel 조치 필요). 코드 변경 없음. next_n=19.
+
 ## ➖ RETRO-ONLY — lotto(lite): cron 정상 확인 (cycle 4280, 2026-12-06)
 
 - picks/results 12-05 최신, lotto cron success, valid_delta=0 new_rules=0. prod 402 지속(사용자 Vercel 조치 필요). 코드 변경 없음. next_n=20.
