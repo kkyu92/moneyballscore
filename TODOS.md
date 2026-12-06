@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — lotto(lite): cron 정상 확인 (cycle 4280, 2026-12-06)
+
+- picks/results 12-05 최신, lotto cron success, valid_delta=0 new_rules=0. prod 402 지속(사용자 Vercel 조치 필요). 코드 변경 없음. next_n=20.
+
 ## ➖ RETRO-ONLY — review-code(lite): middleware CPU 주범 아님 (cycle 4278, 2026-12-06)
 
 - middleware.ts 101줄 정독: 헤더 주입 + /debug basic auth 분기뿐, 연산 무시 가능 → prod 402 Active CPU 주범 후보 제외. 코드 변경 없음. prod 402 지속(Vercel Usage 대시보드 필요). next_n=22.
