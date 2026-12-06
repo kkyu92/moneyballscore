@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — op-analysis(lite): n=448 불변 (cycle 4273, 2026-12-06)
+
+- ce-cohort harness n=448 (CE 401 / 비CE 47) 불변, KBO 시즌 종료 지속. prod 402 지속(사용자 Vercel 조치 필요). 코드 변경 없음. next_n=27.
+
 ## ➖ RETRO-ONLY — polish-ui(lite): src 변경 0건 drift 0건 (cycle 4272, 2026-12-06)
 
 - apps/moneyball/src·DESIGN.md 12-04 이후 커밋 0건 → cycle 4253 hex drift 0 유효. prod 402 지속(사용자 Vercel 조치 필요). 코드 변경 없음. next_n=28.
