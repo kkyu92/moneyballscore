@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — fix-incident(lite): prod 402 DEPLOYMENT_DISABLED 불변 (cycle 4271, 2026-12-06)
+
+- curl prod HTTP/2 402, CI Failure Dispatch 전부 skipped, 신규 incident 0건. 코드 변경 없음. 사용자 Vercel 조치 필요. next_n=29.
+
 ## ➖ RETRO-ONLY — lotto(lite): cron 정상 확인, count_smoke 유효 7,793,050 (cycle 4269, 2026-12-06)
 
 - 1253회 결과 216/216 PASS, lotto-pick/result cron success, picks 12-05 최신. valid_delta=0 new_rules=0. prod 402 지속(사용자 Vercel 조치 필요). 코드 변경 없음. next_n=31.
