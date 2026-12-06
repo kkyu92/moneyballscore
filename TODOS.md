@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — review-code(lite): middleware CPU 주범 아님 (cycle 4278, 2026-12-06)
+
+- middleware.ts 101줄 정독: 헤더 주입 + /debug basic auth 분기뿐, 연산 무시 가능 → prod 402 Active CPU 주범 후보 제외. 코드 변경 없음. prod 402 지속(Vercel Usage 대시보드 필요). next_n=22.
+
 ## ➖ RETRO-ONLY — fix-incident(lite): vercel CLI usage API 불가 (cycle 4277, 2026-12-06)
 
 - vercel CLI 인증 OK(whoami) 이나 `/v1/usage`·`/v1/billing/charges` 400/404 — Hobby 플랜 usage API 접근 불가, CPU 주범 CLI 특정 불가(대시보드 Usage 탭 필요). prod 402 지속. 코드 변경 없음. next_n=23.
