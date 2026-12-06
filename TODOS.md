@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — fix-incident(lite): prod 402 불변 heartbeat-stale 979.4h 402 파생 (cycle 4298, 2026-12-06)
+
+- `curl -I` HTTP 402 동일, heartbeat-stale 마지막 성공 pipeline_run 2026-10-26 = 402 파생, CI Failure Dispatch skipped. 신규 incident 0건. 코드 변경 없음. 사용자 Vercel 조치 필요. next_n=3.
+
 ## ➖ RETRO-ONLY — info-arch(lite): 신규 라우트 0건 (cycle 4297, 2026-12-06)
 
 - page.tsx 7일 신규 0, src 12-04 이후 커밋 0, IA drift 0건. prod 402 지속(사용자 Vercel 조치 필요). 코드 변경 없음. next_n=4.
