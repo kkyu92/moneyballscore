@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — lotto(lite): cron 정상 확인 (cycle 4299, 2026-12-06)
+
+- picks 12-05 / results 12-05 최신, lotto-pick-update cron 12-01 success(다음 화 12-08), drift 0건. prod 402 지속(사용자 Vercel 조치 필요). 코드 변경 없음. next_n=2.
+
 ## ➖ RETRO-ONLY — fix-incident(lite): prod 402 불변 heartbeat-stale 979.4h 402 파생 (cycle 4298, 2026-12-06)
 
 - `curl -I` HTTP 402 동일, heartbeat-stale 마지막 성공 pipeline_run 2026-10-26 = 402 파생, CI Failure Dispatch skipped. 신규 incident 0건. 코드 변경 없음. 사용자 Vercel 조치 필요. next_n=3.
