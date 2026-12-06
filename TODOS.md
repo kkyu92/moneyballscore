@@ -21993,3 +21993,4 @@ ce-cohort harness 재실행: n=448 (CE 401 / 비CE 47) 불변. KBO 시즌 종료
 ## ➖ RETRO-ONLY — review-code(lite): tsc 0 error, 7일 src 변경은 기감사분만 (cycle 4268, 2026-12-06)
 
 - apps/moneyball `tsc --noEmit` rc=0. 신규 drift 0. fix-incident gap 5/20·lotto(picks/results 12-05 최신)·op-analysis·info-arch 전부 미도달. prod 402 지속(사용자 Vercel 조치 필요). 코드 변경 없음. next_n=32.
+- cycle 4270 review-code(heavy): validator.ts 최근 fix 재검증 drift 0건, 112 tests pass, prod 402 지속 RETRO-ONLY
