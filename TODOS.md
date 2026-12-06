@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — skill-evolution phase 72 (cycle 4301, 2026-12-06)
+
+4251-4300: success 0/50, retro 중복/접미사 drift 0건, PASS_ship 3171, prod 402 지속. SKILL.md 룰 변경 없음, 다음 milestone 4350.
+
 ## ➖ RETRO-ONLY — explore-idea(lite): organic idea 부재 (cycle 4300, 2026-12-06)
 
 - saturation 13/15 충족하나 issues 0 / plans 0 / Next-Up 부재 / DESIGN.md 12d 신선 → spec 없음. prod 402 지속(사용자 Vercel 조치 필요). milestone 4300 skill-evolution marker 박제. 코드 변경 없음. next_n=1.
