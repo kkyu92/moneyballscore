@@ -1,3 +1,7 @@
+## ➖ RETRO-ONLY — lotto(lite): cron 정상 확인, count_smoke 유효 7,793,050 (cycle 4269, 2026-12-06)
+
+- 1253회 결과 216/216 PASS, lotto-pick/result cron success, picks 12-05 최신. valid_delta=0 new_rules=0. prod 402 지속(사용자 Vercel 조치 필요). 코드 변경 없음. next_n=31.
+
 ## ➖ RETRO-ONLY — polish-ui(lite): src 변경 0건 drift 0건 (cycle 4265, 2026-12-06)
 
 - apps/moneyball/src·DESIGN.md 12-04 이후 커밋 0건 → cycle 4253 hex drift 0 결과 유효. prod 402 지속(사용자 Vercel 조치 필요). 코드 변경 없음. next_n=35.
