@@ -40,6 +40,13 @@ import { neutral } from "@/lib/design-tokens";
 // 'ko', 기존 KO callsite 무변경) 후 'en' 로 소비. monthly EN 미러는 스코프 밖 — 별도 cycle.
 export const revalidate = 1800; // MLB_LIVE_ISR_SECONDS (Next.js 16 Turbopack: literal required)
 
+// 빈 배열 = 빌드 시 사전렌더 없음 + 첫 요청 때 렌더 후 revalidate 주기로 캐시 (on-demand ISR).
+// 이 export 가 없으면 Next.js 는 [param] 라우트를 매 요청 동적 렌더한다 (revalidate 무시 →
+// Vercel Fluid Active CPU 소모, 402 원인). 지우지 말 것.
+export async function generateStaticParams() {
+  return [];
+}
+
 interface PageProps {
   params: Promise<{ week: string }>;
 }
