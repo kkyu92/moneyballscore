@@ -83,8 +83,10 @@ describe("mlb/insights/insights-data.ts — getMlbSeriesByTopic DB join pattern"
 });
 
 describe("mlb/insights/series/[topic]/page.tsx (ko, plan #30 Phase 3)", () => {
-  it("generateStaticParams 없음 — mlb/matchup/[teamA]/[teamB] 선례 재사용 (435쌍 전체 사전렌더 빌드비용 회피, on-demand ISR)", () => {
-    expect(SERIES_PAGE_SRC).not.toMatch(/export (async )?function generateStaticParams/);
+  it("generateStaticParams 빈 배열 — 빌드 사전렌더 0 (빌드비용 회피) + on-demand ISR (export 누락 시 매 요청 dynamic)", () => {
+    expect(SERIES_PAGE_SRC).toMatch(
+      /export async function generateStaticParams\(\) \{\s*return \[\];\s*\}/,
+    );
     expect(SERIES_PAGE_SRC).not.toMatch(/export const dynamicParams/);
     expect(SERIES_PAGE_SRC).toMatch(/export const revalidate = 3600\b/);
   });

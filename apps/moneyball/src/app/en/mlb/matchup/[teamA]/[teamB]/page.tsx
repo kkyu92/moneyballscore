@@ -53,6 +53,13 @@ import { MlbTeamLogo } from "@/components/shared/MlbTeamLogo";
 // EN mirror of /mlb/matchup/[teamA]/[teamB] — plan #24 Phase 1 MVP + Phase 2a factor compare.
 export const revalidate = 3600; // MATCHUP_ISR_SECONDS (Next.js 16 Turbopack: literal required)
 
+// 빈 배열 = 빌드 시 사전렌더 없음 + 첫 요청 때 렌더 후 revalidate 주기로 캐시 (on-demand ISR).
+// 이 export 가 없으면 Next.js 는 [param] 라우트를 매 요청 동적 렌더한다 (revalidate 무시 →
+// Vercel Fluid Active CPU 소모, 402 원인). 지우지 말 것.
+export async function generateStaticParams() {
+  return [];
+}
+
 // en/mlb/predictions/page.tsx 와 동일 컨벤션 (WINNER_TIER_LABEL 은 KO 라벨만 제공).
 const TIER_LABEL_EN: Record<WinnerConfidenceTier, string> = {
   confident: "Confident",

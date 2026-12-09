@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -9,6 +8,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { CookieConsent } from "@/components/layout/CookieConsent";
+import { LocaleSlot, HtmlLangSync } from "@/components/layout/LocaleSlot";
 import { WebVitalsReporter } from "@/components/shared/WebVitalsReporter";
 import { ServiceWorkerRegister } from "@/components/shared/ServiceWorkerRegister";
 import { PWAInstallButton } from "@/components/shared/PWAInstallButton";
@@ -80,22 +80,17 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const headerList = await headers();
-  const pathname = headerList.get("x-pathname") ?? "";
-  const isEn = pathname.startsWith("/en");
-  const lang = isEn ? "en" : "ko";
-  const skipText = isEn ? "Skip to main content" : "본문 바로가기";
-  const siteDescription = isEn
-    ? "KBO baseball prediction based on sabermetrics"
-    : "세이버메트릭스 기반 프로야구 승부예측";
+  // headers() 호출 금지: root layout 이 request-time API 를 읽으면 전 라우트가
+  // dynamic 으로 강제돼 ISR(revalidate) 무효 + 요청마다 서버 렌더 → Vercel
+  // Fluid Active CPU 초과(402). ko/en 분기는 LocaleSlot(usePathname) 으로 처리.
   return (
     <html
-      lang={lang}
+      lang="ko"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
@@ -116,7 +111,7 @@ export default async function RootLayout({
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:bg-brand-600 focus:text-white focus:rounded-lg focus:shadow-lg"
         >
-          {skipText}
+          <LocaleSlot ko="본문 바로가기" en="Skip to main content" />
         </a>
         <script
           type="application/ld+json"
@@ -126,8 +121,8 @@ export default async function RootLayout({
               "@type": "WebSite",
               name: "MoneyBall Score",
               url: SITE_URL,
-              description: siteDescription,
-              inLanguage: lang,
+              description: "세이버메트릭스 기반 프로야구 승부예측",
+              inLanguage: "ko",
               publisher: {
                 "@type": "Organization",
                 name: "MoneyBall Score",
@@ -146,7 +141,7 @@ export default async function RootLayout({
           }}
         />
         <ThemeProvider>
-          <Header isEn={isEn} />
+          <LocaleSlot ko={<Header isEn={false} />} en={<Header isEn />} />
           <main
             id="main"
             tabIndex={-1}
@@ -154,9 +149,13 @@ export default async function RootLayout({
           >
             {children}
           </main>
-          <Footer isEn={isEn} />
-          <CookieConsent isEn={isEn} />
+          <LocaleSlot ko={<Footer isEn={false} />} en={<Footer isEn />} />
+          <LocaleSlot
+            ko={<CookieConsent isEn={false} />}
+            en={<CookieConsent isEn />}
+          />
         </ThemeProvider>
+        <HtmlLangSync />
         <Analytics />
         <SpeedInsights />
         <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />
