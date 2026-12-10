@@ -332,7 +332,9 @@ describe('/en/mlb/predictions — prediction history hub (cycle 2220 EN mirror)'
 
   it('mlb_schedule 2-step 매핑 KO 동일 (silent drift family fix cycle 1168 정합)', () => {
     expect(PAGE).toMatch(/from\('mlb_schedule'\)/);
-    expect(PAGE).toMatch(/in\('external_game_id', scheduleRows\.map/);
+    // cycle 4343: .in(ids) → 시즌 범위 페이지 조회 + external_game_id map (KO #3289 동일)
+    expect(PAGE).toMatch(/predByExternalId\.set\(p\.external_game_id/);
+    expect(PAGE).toMatch(/gte\('game_date', KBO_SEASON_START_DATE\)/);
   });
 
   it('league=mlb + MLB_PRODUCTION_COHORT_RULES 필터 (CE-fallback family 정합)', () => {

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
+import { fetchAllPages } from "@/lib/supabase/fetchAllPages";
 import { createClient } from "@/lib/supabase/server";
 import { captureFallback } from "@/lib/observability/captureFallback";
 import {
-  assertSelectOk,
   classifyWinnerProb,
   MLB_PRODUCTION_COHORT_RULES,
   normalizeMlbTeamCode,
   pickTierEmoji,
-  PREDICTIONS_HISTORY_LIMIT,
+  KBO_SEASON_START_DATE,
   SITE_URL,
   type WinnerConfidenceTier,
 } from "@moneyball/shared";
@@ -64,6 +64,8 @@ interface DateStat {
   total: number;
   predicted: number;
   missing: number;
+  /** 예측 있는 경기 중 아직 final/postponed 아닌 수 — 진짜 결과 대기 (cycle 4343). */
+  awaiting: number;
   cancelled: number;
   verified: number;
   correct: number;
@@ -105,25 +107,35 @@ const TIER_LABEL_EN: Record<WinnerConfidenceTier, string> = {
 async function getMlbPredictionDates(): Promise<DateStat[]> {
   const supabase = await createClient();
 
-  const scheduleResult = await supabase
-    .from('mlb_schedule')
-    .select('external_game_id, game_date, status, home_team_code, away_team_code, home_score, away_score')
-    .order('game_date', { ascending: false })
-    .limit(PREDICTIONS_HISTORY_LIMIT);
-  const { data: scheduleData } = assertSelectOk(scheduleResult, 'mlbPredictionsEn.getMlbPredictionDates mlb_schedule');
-  const scheduleRows = (scheduleData ?? []) as MlbScheduleHistRow[];
+  // cycle 4343: KO 페이지(#3289)와 동일 — 최신 200행 → 시즌 전체 페이지 조회
+  const scheduleRows = await fetchAllPages<MlbScheduleHistRow>(
+    (from, to) =>
+      supabase
+        .from('mlb_schedule')
+        .select('external_game_id, game_date, status, home_team_code, away_team_code, home_score, away_score')
+        .gte('game_date', KBO_SEASON_START_DATE)
+        .order('game_date', { ascending: false })
+        .order('external_game_id', { ascending: true })
+        .range(from, to),
+    'mlbPredictionsEn.getMlbPredictionDates mlb_schedule',
+  );
   if (scheduleRows.length === 0) return [];
 
-  const predResult = await supabase
-    .from('predictions')
-    .select('external_game_id, home_win_prob')
-    .eq('prediction_type', 'pre_game')
-    .eq('league', 'mlb')
-    .in('scoring_rule', MLB_PRODUCTION_COHORT_RULES)
-    .in('external_game_id', scheduleRows.map((s) => s.external_game_id));
-  const { data: predData } = assertSelectOk(predResult, 'mlbPredictionsEn.getMlbPredictionDates predictions');
+  const predData = await fetchAllPages<MlbPredMiniRow>(
+    (from, to) =>
+      supabase
+        .from('predictions')
+        .select('external_game_id, home_win_prob')
+        .eq('prediction_type', 'pre_game')
+        .eq('league', 'mlb')
+        .in('scoring_rule', MLB_PRODUCTION_COHORT_RULES)
+        .gte('mlb_game_date', KBO_SEASON_START_DATE)
+        .order('id', { ascending: true })
+        .range(from, to),
+    'mlbPredictionsEn.getMlbPredictionDates predictions',
+  );
   const predByExternalId = new Map<string, MlbPredMiniRow>();
-  for (const p of (predData ?? []) as MlbPredMiniRow[]) {
+  for (const p of predData) {
     if (p.external_game_id) predByExternalId.set(p.external_game_id, p);
   }
 
@@ -136,6 +148,7 @@ async function getMlbPredictionDates(): Promise<DateStat[]> {
         total: 0,
         predicted: 0,
         missing: 0,
+        awaiting: 0,
         cancelled: 0,
         verified: 0,
         correct: 0,
@@ -156,6 +169,7 @@ async function getMlbPredictionDates(): Promise<DateStat[]> {
       entry.predicted += 1;
       const tier = classifyWinnerProb(pred.home_win_prob);
       entry.tiers[tier].predicted += 1;
+      if (s.status !== 'postponed' && s.status !== 'final') entry.awaiting += 1;
       if (s.status !== 'postponed') {
         const { isCorrect } = deriveMlbOutcome({
           homeWinProb: pred.home_win_prob,
@@ -196,7 +210,7 @@ export default async function MlbPredictionsPageEn() {
   const counts = {
     all: dates.length,
     verified: dates.filter((d) => d.verified > 0).length,
-    pending: dates.filter((d) => d.verified === 0).length,
+    pending: dates.filter((d) => d.verified === 0 && d.awaiting > 0).length,
   };
 
   const tierCounts = {
@@ -320,7 +334,7 @@ export default async function MlbPredictionsPageEn() {
         <div className="flex flex-col gap-2" data-predictions-list>
           {dates.map((d) => {
             const accuracy = d.verified > 0 ? d.correct / d.verified : 0;
-            const status = d.verified > 0 ? 'verified' : 'pending';
+            const status = d.verified > 0 ? 'verified' : d.awaiting > 0 ? 'pending' : 'closed';
             const tierChips = TIER_ORDER.filter((tier) => d.tiers[tier].predicted > 0);
             const tiersPresent = tierChips.join(' ');
             return (
@@ -368,7 +382,7 @@ export default async function MlbPredictionsPageEn() {
                           {d.correct}/{d.verified} correct ({Math.round(accuracy * 100)}%)
                         </div>
                       ) : (
-                        <div className="text-sm text-gray-400 dark:text-gray-500">Awaiting result</div>
+                        <div className="text-sm text-gray-400 dark:text-gray-500">{d.awaiting > 0 ? "Awaiting result" : "Cancelled"}</div>
                       )}
                       {TIER_ORDER.filter((tier) => d.tiers[tier].verified > 0).map((tier) => {
                         const t = d.tiers[tier];
