@@ -87,6 +87,12 @@ describe('silent drift wave 293 — home/search/predictions hardcoded limits →
     expect(src).not.toMatch(/PREDICTIONS_HISTORY_LIMIT/);
   });
 
+  it('predictions/page.tsx: 취소·무승부만 남은 날은 결과 대기 아님 (cycle 4339)', () => {
+    const src = readFileSync(join(ROOT, 'src/app/predictions/page.tsx'), 'utf8');
+    expect(src).toMatch(/d\.verified === 0 && d\.awaiting > 0/);
+    expect(src).toMatch(/d\.awaiting > 0 \? 'pending' : 'closed'/);
+  });
+
   it('PREDICTIONS_HISTORY_LIMIT constant value check', () => {
     expect(PREDICTIONS_HISTORY_LIMIT).toBe(200);
   });

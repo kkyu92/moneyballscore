@@ -57,6 +57,8 @@ interface DateStat {
   total: number;
   predicted: number;
   missing: number;
+  /** 예측 있는 경기 중 아직 종료(final)·취소(postponed) 안 된 수 — 진짜 '결과 대기'. */
+  awaiting: number;
   cancelled: number;
   verified: number;
   correct: number;
@@ -113,6 +115,7 @@ async function getPredictionDates(): Promise<{ dates: DateStat[]; simplifiedMode
         total: 0,
         predicted: 0,
         missing: 0,
+        awaiting: 0,
         cancelled: 0,
         verified: 0,
         correct: 0,
@@ -150,6 +153,10 @@ async function getPredictionDates(): Promise<{ dates: DateStat[]; simplifiedMode
       const hwp = pred.reasoning?.homeWinProb ?? 0.5;
       const tier = classifyWinnerProb(hwp);
       entry.tiers[tier].predicted += 1;
+      // cycle 4339: 취소·무승부(final + is_correct null)만 남은 날이 '결과 대기' 로 영구 표시되던 문제
+      if (pred.is_correct === null && game.status !== 'postponed' && game.status !== 'final') {
+        entry.awaiting += 1;
+      }
       if (game.status !== 'postponed' && pred.is_correct !== null) {
         entry.verified += 1;
         if (pred.is_correct) entry.correct += 1;
@@ -199,7 +206,7 @@ export default async function PredictionsPage() {
   const counts = {
     all: dates.length,
     verified: dates.filter((d) => d.verified > 0).length,
-    pending: dates.filter((d) => d.verified === 0).length,
+    pending: dates.filter((d) => d.verified === 0 && d.awaiting > 0).length,
   };
 
   const tierCounts = {
@@ -328,7 +335,7 @@ export default async function PredictionsPage() {
         <div className="flex flex-col gap-2" data-predictions-list>
           {dates.map((d) => {
             const accuracy = d.verified > 0 ? d.correct / d.verified : 0;
-            const status = d.verified > 0 ? 'verified' : 'pending';
+            const status = d.verified > 0 ? 'verified' : d.awaiting > 0 ? 'pending' : 'closed';
             // 3단계 중 실제 예측된 티어만 카운트 캡션에 노출 (0 인 티어 스킵).
             const tierChips = TIER_ORDER.filter(
               (tier) => d.tiers[tier].predicted > 0,
@@ -387,7 +394,7 @@ export default async function PredictionsPage() {
                         </div>
                       ) : (
                         <div className="text-sm text-gray-400 dark:text-gray-500">
-                          결과 대기
+                          {d.awaiting > 0 ? "결과 대기" : "취소·무승부"}
                         </div>
                       )}
                       {TIER_ORDER.filter(
