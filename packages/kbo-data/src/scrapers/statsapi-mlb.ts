@@ -46,6 +46,8 @@ async function fetchWithRetry(url: string, retry = 0): Promise<Response> {
   throw new Error(`statsapi error: ${res.status} ${url}`);
 }
 
+export const MLB_NON_COMPETITIVE_GAME_TYPES: ReadonlySet<string> = new Set(['S', 'E', 'A']);
+
 export async function fetchMlbSchedule(dateKst: string): Promise<MlbGame[]> {
   const url = `${BASE_URL}/schedule?sportId=1&date=${dateKst}&hydrate=team`;
 
@@ -56,6 +58,10 @@ export async function fetchMlbSchedule(dateKst: string): Promise<MlbGame[]> {
     const games: MlbGame[] = [];
     for (const date of json.dates ?? []) {
       for (const g of date.games ?? []) {
+        // cycle 4320: 스프링캠프(S)·시범(E)·올스타(A) 제외. sportId=1 은 2~3월 스프링캠프를 같이 반환
+        // (2026-03-05 실측 14경기 전부 gameType=S) — mlb_schedule 에 들어가면 비시즌 gate 해제 +
+        // predict_final 이 스프링 경기 예측 + elo_update 가 스프링 결과 반영. 정규(R)·포스트시즌 유지.
+        if (MLB_NON_COMPETITIVE_GAME_TYPES.has(g.gameType)) continue;
         games.push({
           gamePk: g.gamePk,
           gameDateUtc: new Date(g.gameDate),
