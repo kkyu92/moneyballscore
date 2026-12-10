@@ -471,7 +471,18 @@ export default {
       const utcHour = new Date(event.scheduledTime).getUTCHours();
       // UTC 03:17 (KST 12:17) — 타자 스탯 일 1회 동기화 (예측 3시간 전)
       if (utcHour === 3) {
-        ctx.waitUntil(runBatterSync(env));
+        // cycle 4314: 비시즌엔 스탯 불변 — 오늘·어제 KBO 경기 0건이면 skip (동기화 + /players
+        // revalidate 재렌더 CPU 절감). 마지막 경기 다음날까지는 실행돼 최종 스탯 반영.
+        ctx.waitUntil((async () => {
+          const now = Date.now() + 9 * 3600_000;
+          const today = new Date(now).toISOString().slice(0, 10);
+          const yesterday = new Date(now - 86400_000).toISOString().slice(0, 10);
+          if ((await hasKboGamesOn(env, today)) || (await hasKboGamesOn(env, yesterday))) {
+            await runBatterSync(env);
+          } else {
+            console.log(`[Worker] batter-sync skip — no KBO games ${yesterday}..${today}`);
+          }
+        })());
       }
     } else if (cronExpr === '37 * * * *') {
       ctx.waitUntil(runSitemapWarmup(env));

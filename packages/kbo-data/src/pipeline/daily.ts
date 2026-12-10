@@ -6,8 +6,7 @@ import {
   isV2ModelEnabled, isV21BShadowEnabled, isDebateEnabled,
   SHADOW_V20_WEIGHTS, DAY_MS,
   countNeutralFactors, PREDICTION_SPARSE_THRESHOLD, RECENT_FORM_GAMES,
-  BACKFILL_POLITE_DELAY_MS,
-} from '@moneyball/shared';
+  BACKFILL_POLITE_DELAY_MS, kboSeasonYearAt } from '@moneyball/shared';
 import type { TeamCode } from '@moneyball/shared';
 import { fetchForecastWeather } from '../scrapers/weather';
 import {
@@ -67,7 +66,7 @@ function createAdminClient(): DB {
   });
 }
 
-const CURRENT_SEASON = new Date().getFullYear();
+const CURRENT_SEASON = kboSeasonYearAt(); // KST 3월 경계 (cycle 4314)
 
 function getYesterdayKST(date: string): string {
   // d.getDate() uses local TZ (UTC on server) but KST midnight is UTC-prior-day

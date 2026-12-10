@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { assertSelectOk, assertWriteOk } from '@moneyball/shared';
+import { assertSelectOk, assertWriteOk, kboSeasonYearAt } from '@moneyball/shared';
 import { fetchBatterStats } from '../scrapers/fancy-stats';
 import { notifyError } from '../notify/telegram';
 import type { BatterStats } from '../types';
@@ -105,7 +105,7 @@ export interface SyncBatterStatsResult {
  * - `batter_stats`는 (player_id, season) unique → upsert
  */
 export async function syncBatterStats(
-  season: number = new Date().getFullYear(),
+  season: number = kboSeasonYearAt(),
 ): Promise<SyncBatterStatsResult> {
   const startedAt = Date.now();
   const db = createAdminClient();
