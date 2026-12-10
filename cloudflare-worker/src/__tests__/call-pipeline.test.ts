@@ -33,3 +33,16 @@ describe('callPipeline 실패 기록 (cycle 4340)', () => {
     expect(JSON.parse(calls[1].body).errors[0]).toMatch(/fetch error .*network lost/);
   });
 });
+
+describe('callMlbPipeline 실패 기록 (cycle 4341)', () => {
+  it('HTTP 500 → league=mlb error 행', async () => {
+    const { callMlbPipeline } = await import('../worker');
+    const calls: Array<{ url: string; body: string }> = [];
+    const f = (async (url: string, init: RequestInit) => {
+      calls.push({ url, body: String(init.body) });
+      return url === 'https://p/mlb' ? new Response('x', { status: 500 }) : new Response(null, { status: 201 });
+    }) as unknown as typeof fetch;
+    await callMlbPipeline({ ...env, MLB_PIPELINE_URL: 'https://p/mlb' }, 'mlb_fancy_scrape', undefined, f);
+    expect(JSON.parse(calls[1].body)).toMatchObject({ mode: 'mlb_fancy_scrape', status: 'error', league: 'mlb' });
+  });
+});
