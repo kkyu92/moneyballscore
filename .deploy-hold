@@ -1,2 +1,0 @@
-develop-cycle batch deploy hold — while this file exists, Vercel production deploys are skipped
-(apps/moneyball/vercel-ignore.sh). The last cycle of a /develop-cycle N run deletes it to ship once.
