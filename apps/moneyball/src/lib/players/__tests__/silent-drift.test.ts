@@ -107,7 +107,7 @@ describe("players lib — cycle 173 silent drift family `.error` 미체크 회�
     );
   });
 
-  it("buildBatterLeaderboard 기본 season = KST 연도 (UTC getFullYear() 아님, cycle 2647 review-code heavy)", async () => {
+  it("buildBatterLeaderboard 기본 season = KST 시즌 연도 (1~2월 = 직전 시즌, cycle 2647 → cycle 4319)", async () => {
     vi.useFakeTimers();
     // UTC 2026-12-31T15:00:00Z = KST 2027-01-01T00:00:00 — getFullYear() 는
     // 2026 을 반환하지만 KST 기준 실제 연도는 2027.
@@ -120,7 +120,8 @@ describe("players lib — cycle 173 silent drift family `.error` 미체크 회�
     const batterBuilder = supabaseMock.from.mock.results.find(
       (_r, i) => supabaseMock.from.mock.calls[i]?.[0] === "batter_stats",
     )?.value as Record<string, { mock: { calls: unknown[][] } }> | undefined;
-    expect(batterBuilder?.eq).toHaveBeenCalledWith("season", 2027);
+    // KST 2027-01-01 = 비시즌 → 2026 시즌 기록 조회 (cycle 4319: 새해 0시에 빈 리더보드 방지)
+    expect(batterBuilder?.eq).toHaveBeenCalledWith("season", 2026);
     vi.useRealTimers();
   });
 

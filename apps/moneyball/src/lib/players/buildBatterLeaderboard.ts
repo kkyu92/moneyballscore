@@ -1,12 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
-import { computeCurrentKSTYear } from "@/lib/seasons/buildSeasonSummary";
 import {
   KBO_TEAMS,
   assertSelectOk,
   shortTeamName,
   type SelectResult,
-  type TeamCode,
-} from "@moneyball/shared";
+  type TeamCode, kboSeasonYearAt } from "@moneyball/shared";
 
 export interface BatterLeaderboardRow {
   playerId: number;
@@ -45,7 +43,8 @@ export async function buildBatterLeaderboard(options: {
   const limit = options.limit ?? 10;
   // new Date().getFullYear() 는 서버 로컬(UTC) 기준이라 KST 12/31 15:00~23:59 UTC
   // 구간에 연도가 하루 어긋남 (KST_OFFSET_MS family, cycle 2514 review-code heavy).
-  const season = options.season ?? computeCurrentKSTYear();
+  // cycle 4319: 달력 연도 → 시즌 연도 (1/1~2월에 season=새해 조회 → 리더보드 빈 화면)
+  const season = options.season ?? kboSeasonYearAt();
 
   const supabase = await createClient();
   // sync-batter-stats 는 Fancy Stats /leaders/ 가 그날 노출한 선수만 upsert —
