@@ -8,20 +8,22 @@
  *
  * 방식: 지난 시즌의 실제 경기일(기본 2026-09-20)을 기준으로 각 scraper 를 실제 호출하고,
  * daily.ts 와 같은 방식으로 PredictionInput 을 조립해 predict() 를 dry-run 한다.
- * 읽기 전용 — DB 쓰기 / Telegram / LLM 호출 없음.
+ * 읽기 전용 — DB 는 select 만 (쓰기 / Telegram / LLM 호출 없음).
  *
- * 실행: pnpm tsx scripts/preseason-check.ts [YYYY-MM-DD]
+ * 실행: set -a; . ./.env.local; set +a; pnpm tsx scripts/preseason-check.ts [YYYY-MM-DD]
  *   (개막 직전엔 시범경기 날짜를 인자로 주면 당해 시즌 데이터로 점검 가능)
  * 종료 코드: FAIL 1건 이상 → 1, 아니면 0. WARN 은 보조 소스라 종료 코드에 영향 없음.
  */
 
 import type { TeamCode } from '@moneyball/shared';
-import { fetchGames, fetchRecentForm, fetchHeadToHead, DEFAULT_PARK_FACTORS } from '../packages/kbo-data/src/scrapers/kbo-official';
+import { createClient } from '@supabase/supabase-js';
+import { RECENT_FORM_GAMES } from '@moneyball/shared';
+import { fetchGames, DEFAULT_PARK_FACTORS } from '../packages/kbo-data/src/scrapers/kbo-official';
+import { calculateRecentForm, calculateHeadToHead, type FinishedGame } from '../packages/kbo-data/src/engine/form';
 import { fetchNaverSchedule } from '../packages/kbo-data/src/scrapers/naver-schedule';
 import {
   fetchPitcherStats, fetchTeamStats, fetchEloRatings, findPitcher, FANCY_STATS_DEFAULTS,
 } from '../packages/kbo-data/src/scrapers/fancy-stats';
-import { fetchBatterLeaders } from '../packages/kbo-data/src/scrapers/fangraphs';
 import { fetchLiveGames } from '../packages/kbo-data/src/scrapers/kbo-live';
 import { fetchMlbSchedule } from '../packages/kbo-data/src/scrapers/statsapi-mlb';
 import { predict } from '../packages/kbo-data/src/engine/predictor';
@@ -83,9 +85,9 @@ async function main() {
   let eloRatings: Awaited<ReturnType<typeof fetchEloRatings>> = [];
   await check('Fancy Stats 투수 (FIP/xFIP)', true, async () => {
     pitcherStats = await fetchPitcherStats(season);
-    // 2026 시즌 기준선: Fancy leaders + KBO Basic1 1페이지 merge = ~24명 (규정이닝 상위).
-    // 15 미만 = 소스 하나 이상 완전 고장.
-    assert(pitcherStats.length >= 15, `투수 ${pitcherStats.length}명 (<15) — 표 구조 변경 의심`);
+    // 기준선 (2026-12-10): Fancy leaders + KBO 팀별 전 투수 merge = 292명. 100 미만 =
+    // 팀별 postback 고장 → Basic1 기본 화면 fallback (~24명, 선발 매칭 급감).
+    assert(pitcherStats.length >= 100, `투수 ${pitcherStats.length}명 (<100) — KBO 팀별 수집 실패 의심`);
     const badFip = pitcherStats.filter((p) => !(p.fip > 0 && p.fip < 15)).length;
     assert(badFip / pitcherStats.length < 0.2, `FIP 비정상값 ${badFip}/${pitcherStats.length}`);
     return `${pitcherStats.length}명, FIP 비정상 ${badFip}`;
@@ -108,22 +110,36 @@ async function main() {
   const sample = games[0];
   let form: [number, number] = [0.5, 0.5];
   let h2h = { wins: 0, losses: 0 };
-  // 최근폼/상대전적 scraper 는 fallback 경로 — 운영 기본은 DB games 기반 calculateRecentForm /
-  // calculateHeadToHead (daily.ts). 고장이어도 예측은 나가므로 WARN.
-  await check('KBO 공식 최근 폼 (fallback)', false, async () => {
-    assert(sample, '기준일 경기 없음 — 선행 체크 실패');
-    form = [
-      await fetchRecentForm(sample.homeTeam as TeamCode, season, 10),
-      await fetchRecentForm(sample.awayTeam as TeamCode, season, 10),
-    ];
-    assert(form.every((f) => f > 0 && f < 1), `값 ${form} — 0 또는 1 = 파싱 실패 의심`);
-    return `${sample.homeTeam} ${form[0].toFixed(2)} / ${sample.awayTeam} ${form[1].toFixed(2)}`;
-  });
-  await check('KBO 공식 상대전적 (fallback)', false, async () => {
+  // 최근폼/상대전적 = DB games 기반 (daily.ts 와 동일 쿼리). 시즌 필터 없음 → 개막일엔
+  // 전 시즌 경기로 계산. DB 0건이면 neutral. 읽기 전용 select 1회.
+  await check('최근 폼 / 상대전적 (DB games)', true, async () => {
     assert(sample, '기준일 경기 없음');
-    h2h = await fetchHeadToHead(sample.homeTeam as TeamCode, sample.awayTeam as TeamCode, season);
-    assert(h2h.wins + h2h.losses > 0, '상대전적 0-0 — 시즌 중 날짜인데 비어 있음 (파싱 의심)');
-    return `${sample.homeTeam} vs ${sample.awayTeam} ${h2h.wins}-${h2h.losses}`;
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    assert(url && key, 'Supabase env 없음 — .env.local 로드 후 실행');
+    const db = createClient(url, key);
+    const { data: teams, error: tErr } = await db.from('teams').select('id, code');
+    assert(!tErr && teams, `teams select: ${tErr?.message}`);
+    const id = (code: string) => teams.find((t) => t.code === code)?.id as number | undefined;
+    const homeId = id(sample.homeTeam);
+    const awayId = id(sample.awayTeam);
+    assert(homeId && awayId, `team id 매핑 실패 ${sample.homeTeam}/${sample.awayTeam}`);
+    const { data, error } = await db
+      .from('games')
+      .select('home_team_id, away_team_id, winner_team_id')
+      .eq('status', 'final')
+      .lt('game_date', date)
+      .or(`home_team_id.eq.${homeId},away_team_id.eq.${homeId},home_team_id.eq.${awayId},away_team_id.eq.${awayId}`)
+      .order('game_date', { ascending: false })
+      .limit(50);
+    assert(!error, `games select: ${error?.message}`);
+    const finished = (data ?? []) as FinishedGame[];
+    const hf = calculateRecentForm(finished, homeId, RECENT_FORM_GAMES);
+    const af = calculateRecentForm(finished, awayId, RECENT_FORM_GAMES);
+    assert(hf !== null && af !== null, `최근 폼 DB 0건 → neutral (finished ${finished.length})`);
+    form = [hf, af];
+    h2h = calculateHeadToHead(finished, homeId, awayId);
+    return `${sample.homeTeam} ${hf.toFixed(2)} / ${sample.awayTeam} ${af.toFixed(2)}, h2h ${h2h.wins}-${h2h.losses} (final ${finished.length})`;
   });
 
   await check('KBO 라이브 스코어 (fetchLiveGames)', true, async () => {
@@ -165,7 +181,8 @@ async function main() {
   });
 
   await check('선발투수 매칭률 (findPitcher)', false, async () => {
-    // 운영과 동일 — 매칭 실패 시 선발FIP/xFIP 중립값. 2026-08~09 실측 중립 35% (154/446).
+    // 운영과 동일 — 매칭 실패 시 선발FIP/xFIP 중립값. 2026-08~09 실측 중립 35% (154/446,
+    // 팀별 수집 도입 전).
     const sps = games.flatMap((g) => [
       g.homeSP && { name: g.homeSP, team: g.homeTeam as TeamCode },
       g.awaySP && { name: g.awaySP, team: g.awayTeam as TeamCode },
@@ -175,11 +192,6 @@ async function main() {
     return `${sps.length}/${sps.length} 매칭`;
   });
 
-  await check('FanGraphs 타자 (보조)', false, async () => {
-    const b = await fetchBatterLeaders(season);
-    assert(b.length > 0, '0건');
-    return `${b.length}명`;
-  });
   await check('MLB statsapi 일정 (보조)', false, async () => {
     const m = await fetchMlbSchedule(date);
     assert(m.length > 0, '0건');

@@ -149,3 +149,112 @@ export async function fetchKboPitcherBasic(): Promise<PitcherStats[]> {
   const html = await res.text();
   return parsePitcherBasicFromHtml(html);
 }
+
+// ─────────────────────────────────────────────
+// 팀별 전체 투수 (2026-12-10) — Basic1 기본 화면은 규정이닝 충족 투수만 (~18명).
+// 팀 선택 postback 시 규정이닝 무관 해당 팀 전 투수 (페이지당 30명) 반환.
+// 2026-08~09 실제 예측의 sp_fip 중립(선발 매칭 실패) 154/446 = 35% 원인.
+// ─────────────────────────────────────────────
+const FORM_PREFIX = 'ctl00$ctl00$ctl00$cphContents$cphContents$cphContents$';
+export const KBO_PITCHER_TEAM_CODES = ['SS', 'KT', 'HT', 'LG', 'OB', 'SK', 'LT', 'NC', 'HH', 'WO'] as const;
+const MAX_PAGES_PER_TEAM = 3;
+const TEAM_POSTBACK_DELAY_MS = 2000;
+
+function decodeEntities(v: string): string {
+  return v
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+}
+
+/** ASP.NET WebForms 상태 — hidden input + select 의 selected 값. 순수 함수. */
+export function extractFormState(html: string): Record<string, string> {
+  const $ = cheerio.load(html);
+  const state: Record<string, string> = {};
+  $('input[type="hidden"]').each((_, el) => {
+    const name = $(el).attr('name');
+    if (name) state[name] = $(el).attr('value') ?? '';
+  });
+  $('select').each((_, el) => {
+    const name = $(el).attr('name');
+    if (name) state[name] = $(el).find('option[selected]').attr('value') ?? '';
+  });
+  for (const k of Object.keys(state)) state[k] = decodeEntities(state[k]);
+  return state;
+}
+
+/** 페이저 최대 페이지 번호 (ucPager$btnNoN). 페이저 없으면 1. 순수 함수. */
+export function maxPagerPage(html: string): number {
+  const nums = [...html.matchAll(/ucPager\$btnNo(\d+)/g)].map((m) => Number(m[1]));
+  return nums.length ? Math.max(...nums) : 1;
+}
+
+/** Set-Cookie → Cookie 헤더. postback 은 ASP.NET_SessionId 없으면 302 → 에러 페이지. */
+export function cookieHeaderFrom(setCookies: string[]): string {
+  return setCookies.map((c) => c.split(';')[0]).filter(Boolean).join('; ');
+}
+
+async function postBack(
+  state: Record<string, string>,
+  target: string,
+  cookie: string,
+  overrides: Record<string, string> = {},
+): Promise<string> {
+  const url = `${BASE_URL}/Record/Player/PitcherBasic/Basic1.aspx`;
+  const body = new URLSearchParams({ ...state, ...overrides, __EVENTTARGET: target, __EVENTARGUMENT: '' });
+  const res = await fetchWithRetry(url, {
+    method: 'POST',
+    headers: {
+      'User-Agent': KBO_USER_AGENT,
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Referer: url,
+      Cookie: cookie,
+    },
+    body: body.toString(),
+  });
+  assertResponseOk(res, 'KBO pitcher team postback error');
+  return res.text();
+}
+
+const sleepMs = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * 10개 구단 전 투수 — 팀 선택 postback + 페이지 순회. 팀 단위 실패는 skip
+ * (부분 결과 반환), 전체 0명이면 throw → 호출부가 Basic1 기본 화면으로 fallback.
+ * 요청 ~20회 × 2초 간격 (rate limit 규칙) ≈ 45초. predict maxDuration 300초 안.
+ */
+export async function fetchKboPitchersAllTeams(
+  teams: readonly string[] = KBO_PITCHER_TEAM_CODES,
+  delayMs: number = TEAM_POSTBACK_DELAY_MS,
+): Promise<PitcherStats[]> {
+  const url = `${BASE_URL}/Record/Player/PitcherBasic/Basic1.aspx`;
+  const res = await fetchWithRetry(url, { headers: { 'User-Agent': KBO_USER_AGENT } });
+  assertResponseOk(res, 'KBO pitcher basic error');
+  const cookie = cookieHeaderFrom(res.headers.getSetCookie?.() ?? []);
+  if (!cookie) throw new Error('KBO pitcher page: session cookie 없음');
+  const baseState = extractFormState(await res.text());
+  const teamField = `${FORM_PREFIX}ddlTeam$ddlTeam`;
+
+  const out = new Map<string, PitcherStats>();
+  const failedTeams: string[] = [];
+  for (const team of teams) {
+    try {
+      await sleepMs(delayMs);
+      const page1 = await postBack(baseState, teamField, cookie, { [teamField]: team });
+      for (const p of parsePitcherBasicFromHtml(page1)) out.set(`${p.name}@${p.team}`, p);
+      const pages = Math.min(maxPagerPage(page1), MAX_PAGES_PER_TEAM);
+      const teamState = extractFormState(page1);
+      for (let n = 2; n <= pages; n++) {
+        await sleepMs(delayMs);
+        const html = await postBack(teamState, `${FORM_PREFIX}ucPager$btnNo${n}`, cookie);
+        for (const p of parsePitcherBasicFromHtml(html)) out.set(`${p.name}@${p.team}`, p);
+      }
+    } catch (e) {
+      failedTeams.push(`${team}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (failedTeams.length > 0) {
+    console.warn('[fetchKboPitchersAllTeams] team postback failed', { failedTeams });
+  }
+  if (out.size === 0) throw new Error(`KBO team pitchers 0명 (failed: ${failedTeams.join('; ')})`);
+  return [...out.values()];
+}
