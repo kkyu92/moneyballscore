@@ -75,6 +75,26 @@ function getYesterdayKST(date: string): string {
   return toKSTDateString(new Date(d.getTime() - DAY_MS));
 }
 
+/** targetDate ±days 안에 KBO 경기가 games 테이블에 있는지. 조회 실패 = true (fail-open). */
+export async function hasKboGamesNear(db: DB, leagueId: number, targetDate: string, days: number): Promise<boolean> {
+  try {
+    const t = new Date(`${targetDate}T00:00:00Z`).getTime();
+    const from = new Date(t - days * DAY_MS).toISOString().slice(0, 10);
+    const to = new Date(t + days * DAY_MS).toISOString().slice(0, 10);
+    const { data, error } = await db
+      .from('games')
+      .select('id')
+      .eq('league_id', leagueId)
+      .gte('game_date', from)
+      .lte('game_date', to)
+      .limit(1);
+    if (error || !Array.isArray(data)) return true;
+    return data.length > 0;
+  } catch {
+    return true;
+  }
+}
+
 async function getKBOLeagueId(db: DB): Promise<number> {
   const result = await db.from('leagues').select('id').eq('code', 'KBO').single();
   const { data } = assertSelectOk<{ id: number }>(result, 'daily.getKBOLeagueId');
@@ -369,6 +389,15 @@ export async function runDailyPipeline(
       console.warn('[Pipeline] Morning postview cleanup failed:', msg);
       errors.push(`morning postview cleanup: ${msg}`);
     }
+  }
+
+  // 깊은 비시즌 gate (cycle 4324): games 테이블에 targetDate ±14일 KBO 경기 0건이면 KBO 공식
+  // fetchGames(robots 전면 차단 경로 /ws/) 호출 없이 종료. pipeline_runs 는 success 로 남아
+  // /api/health/pipelines stale 오경보 없음. 시즌 중엔 announce 의 14일 prefetch 가 앞 경기를
+  // 채우므로 열림. 조회 실패 = fail-open (기존대로 진행).
+  if (!(await hasKboGamesNear(db, leagueId, targetDate, 14))) {
+    console.log(`[Pipeline] ${mode} skip — offseason (no KBO games within ${targetDate} ±14d)`);
+    return finish({ date: targetDate, gamesFound: 0, predictionsGenerated: 0, gamesSkipped: 0, errors });
   }
 
   // fetchGames
