@@ -151,6 +151,20 @@ jobs:
             exit 0
           fi
 
+          # develop-cycle 배치 배포 (2026-12-10): .deploy-hold 존재 = production 배포를
+          # 의도적으로 보류 중 (vercel-ignore.sh 가 skip). mismatch 는 drift 아님.
+          # 단 hold 가 72h+ 방치되면 해제 누락(체인 중단) 의심 → warning.
+          if [ -f .deploy-hold ]; then
+            HOLD_TIME=$(git log -1 --diff-filter=A --format=%ct -- .deploy-hold 2>/dev/null || echo "$NOW")
+            HOLD_HOURS=$(( (NOW - ${HOLD_TIME:-$NOW}) / 3600 ))
+            if [ "$HOLD_HOURS" -ge 72 ]; then
+              echo "::warning::.deploy-hold ${HOLD_HOURS}h 방치 — develop-cycle 마지막 사이클의 hold 해제 누락 의심. $COMMITS_AHEAD commit 미배포. git rm .deploy-hold PR 로 해제 필요."
+            else
+              echo "::notice::.deploy-hold 존재 (${HOLD_HOURS}h) — develop-cycle 배치 배포 대기 중. $COMMITS_AHEAD commit ahead 는 의도된 보류, drift 아님."
+            fi
+            exit 0
+          fi
+
           PREV_PROD_SHA=$(cat .drift-state 2>/dev/null || echo "")
           echo "prev_prod_sha=$PREV_PROD_SHA"
           echo "$PROD_SHA" > .drift-state
