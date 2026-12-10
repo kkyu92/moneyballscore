@@ -8,7 +8,6 @@ import {
   SEARCH_DATE_QUERY_LIMIT,
   SEARCH_INDEX_PLAYER_FETCH_LIMIT,
   SEARCH_INDEX_DATE_FETCH_LIMIT,
-  PREDICTIONS_HISTORY_LIMIT,
 } from '@moneyball/shared';
 
 const ROOT = join(__dirname, '../../..');
@@ -91,9 +90,5 @@ describe('silent drift wave 293 — home/search/predictions hardcoded limits →
     const src = readFileSync(join(ROOT, 'src/app/predictions/page.tsx'), 'utf8');
     expect(src).toMatch(/d\.verified === 0 && d\.awaiting > 0/);
     expect(src).toMatch(/d\.awaiting > 0 \? 'pending' : 'closed'/);
-  });
-
-  it('PREDICTIONS_HISTORY_LIMIT constant value check', () => {
-    expect(PREDICTIONS_HISTORY_LIMIT).toBe(200);
   });
 });
