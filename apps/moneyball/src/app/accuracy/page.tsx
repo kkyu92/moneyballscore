@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { selectAllPages } from '@/lib/supabase/fetchAllPages';
 import { createClient } from '@/lib/supabase/server';
 import { captureFallback } from '@/lib/observability/captureFallback';
 import { CURRENT_MODEL_FILTER } from '@/config/model';
@@ -289,12 +290,18 @@ export default async function AccuracyPage() {
       .not('is_correct', 'is', null)
       .order('verified_at', { ascending: true }),
     supabase.from('pick_poll_events').select('game_id, pick'),
-    supabase
-      .from('games')
-      .select('id, home_score, away_score')
-      .eq('status', 'final')
-      .not('home_score', 'is', null)
-      .not('away_score', 'is', null),
+    // cycle 4333: final 경기 2826행 → 단일 select 는 1000행 상한에서 잘려 커뮤니티 투표 경기
+    // 대부분의 결과를 못 찾음. 페이지 조회.
+    selectAllPages((from, to) =>
+      supabase
+        .from('games')
+        .select('id, home_score, away_score')
+        .eq('status', 'final')
+        .not('home_score', 'is', null)
+        .not('away_score', 'is', null)
+        .order('id', { ascending: true })
+        .range(from, to),
+    ),
     supabase
       .from('predictions')
       .select('game_id, is_correct')
