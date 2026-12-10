@@ -4,6 +4,7 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { getRecentWeeks } from '@/lib/reviews/computeWeekRange';
 import { getRecentMonths } from '@/lib/reviews/computeMonthRange';
 import { allPairs } from '@/lib/matchup/canonicalPair';
+import { selectAllPages } from '@/lib/supabase/fetchAllPages';
 import { mlbAllPairs } from '@/lib/mlb/mlbCanonicalPair';
 import { listInsightsDates } from '@/lib/insights/loader';
 import { listMlbInsightsDates, listMlbSeriesTopics } from '@/app/mlb/insights/insights-data';
@@ -330,11 +331,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const supabase = createSitemapClient();
     // limit 5000 → 2500 (2023-2026 실제 ~1200 경기 + 여유). 선택 필드도 5개만.
     // home_sp_id / away_sp_id 추가 — distinct 모아서 /players/[id] 동적 생성.
-    const result = await supabase
-      .from('games')
-      .select('id, game_date, updated_at, home_sp_id, away_sp_id')
-      .order('game_date', { ascending: false })
-      .limit(2500);
+    // cycle 4352: .limit(2500) → games 3165행 중 오래된 665경기 누락. 전체 페이지 조회.
+    const result = await selectAllPages<{ id: number; game_date: string; updated_at: string | null; home_sp_id: number | null; away_sp_id: number | null }>((from, to) =>
+      supabase
+        .from('games')
+        .select('id, game_date, updated_at, home_sp_id, away_sp_id')
+        .order('game_date', { ascending: false })
+        .order('id', { ascending: true })
+        .range(from, to));
     const { data: games } = assertSelectOk(result, 'sitemap.games');
 
     if (games) {
@@ -389,22 +393,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const mlbSupabase = createSitemapClient();
-    const mlbPredResult = await mlbSupabase
-      .from('predictions')
-      .select('external_game_id')
-      .eq('league', 'mlb')
-      .eq('scoring_rule', MLB_SCORING_RULE)
-      .limit(3000);
+    // cycle 4352: .limit(3000) 이어도 PostgREST 상한 1000행 — 1302건 중 302건 누락. 페이지 조회.
+    const mlbPredResult = await selectAllPages<{ external_game_id: string }>((from, to) =>
+      mlbSupabase
+        .from('predictions')
+        .select('external_game_id')
+        .eq('league', 'mlb')
+        .eq('scoring_rule', MLB_SCORING_RULE)
+        .order('id', { ascending: true })
+        .range(from, to));
     const { data: mlbPreds } = assertSelectOk(mlbPredResult, 'sitemap.mlb-predictions');
     const mlbGameIds = (mlbPreds ?? []).map((p) => p.external_game_id);
 
     if (mlbGameIds.length > 0) {
-      const mlbScheduleResult = await mlbSupabase
-        .from('mlb_schedule')
-        .select('game_date, home_team_code, away_team_code, updated_at')
-        .in('external_game_id', mlbGameIds)
-        .limit(3000);
-      const { data: mlbGames } = assertSelectOk(mlbScheduleResult, 'sitemap.mlb-schedule');
+      // .in(1300+ ids) 는 URL 과다 + 1000행 상한 — 전체 페이지 조회 후 예측 있는 경기만 남김.
+      const predictedIds = new Set(mlbGameIds);
+      const mlbScheduleResult = await selectAllPages<{ external_game_id: string; game_date: string; home_team_code: string; away_team_code: string; updated_at: string | null }>((from, to) =>
+        mlbSupabase
+          .from('mlb_schedule')
+          .select('external_game_id, game_date, home_team_code, away_team_code, updated_at')
+          .order('game_date', { ascending: true })
+          .order('external_game_id', { ascending: true })
+          .range(from, to));
+      const { data: mlbScheduleAll } = assertSelectOk(mlbScheduleResult, 'sitemap.mlb-schedule');
+      const mlbGames = (mlbScheduleAll ?? []).filter((g) => predictedIds.has(g.external_game_id));
 
       const seenMlbDates = new Set<string>();
       for (const g of mlbGames ?? []) {

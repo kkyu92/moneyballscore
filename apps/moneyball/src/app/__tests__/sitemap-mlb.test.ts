@@ -9,6 +9,7 @@ function mlbSitemapFixture(table: string) {
   if (table === 'predictions') return [{ external_game_id: 'mlb-fixture-1' }];
   if (table === 'mlb_schedule') {
     return [{
+      external_game_id: 'mlb-fixture-1',
       game_date: '2026-08-01',
       home_team_code: 'NYY',
       away_team_code: 'BOS',
@@ -25,6 +26,7 @@ function makeQueryBuilder(data: unknown[]) {
     in: () => builder,
     order: () => builder,
     limit: () => builder,
+    range: () => builder,
     maybeSingle: () => Promise.resolve({ data: data[0] ?? null }),
     then: (resolve: (v: { data: unknown[] }) => void) => resolve({ data }),
   };
