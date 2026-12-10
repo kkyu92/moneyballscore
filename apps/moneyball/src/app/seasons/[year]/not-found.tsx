@@ -1,6 +1,6 @@
+import { KBO_SEASON_YEARS } from "@moneyball/shared";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { computeCurrentKSTYear } from "@/lib/seasons/buildSeasonSummary";
 
 export const metadata: Metadata = {
   title: "시즌을 찾을 수 없음",
@@ -8,8 +8,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const CURRENT_YEAR = computeCurrentKSTYear();
-const AVAILABLE_YEARS = [CURRENT_YEAR, 2025, 2024, 2023];
+// cycle 4319: [달력 연도, 2025, 2024, 2023] 하드코딩 → 1/1 에 2027 링크(404)·2026 누락. KBO_SEASON_YEARS 파생.
+const AVAILABLE_YEARS = [...KBO_SEASON_YEARS].reverse();
 
 export default function SeasonNotFound() {
   return (
@@ -50,7 +50,7 @@ export default function SeasonNotFound() {
           URL 형식
         </h2>
         <ul className="space-y-1 text-xs font-mono text-gray-500 dark:text-gray-400">
-          <li>· 시즌 리뷰 — <code>/seasons/{CURRENT_YEAR}</code></li>
+          <li>· 시즌 리뷰 — <code>/seasons/{AVAILABLE_YEARS[0]}</code></li>
           <li>· 연도 형식 — <code>YYYY</code> (4자리)</li>
         </ul>
       </section>

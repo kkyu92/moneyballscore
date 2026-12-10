@@ -7,8 +7,7 @@ import {
   normalizeMlbTeamCode,
   toMlbStatsApiCode,
   assertSelectOk,
-  MLB_PRODUCTION_COHORT_RULES,
-} from '@moneyball/shared';
+  MLB_PRODUCTION_COHORT_RULES, kboSeasonYearAt } from '@moneyball/shared';
 import {
   computeTeamStreak,
   type TeamStreak,
@@ -23,7 +22,6 @@ import {
   computeTeamRecentRecord,
   type TeamRecentRecord,
 } from '@/lib/teams/buildTeamProfile';
-import { computeCurrentKSTYear } from '@/lib/seasons/buildSeasonSummary';
 import { captureFallback } from '@/lib/observability/captureFallback';
 import { deriveMlbOutcome } from './deriveMlbOutcome';
 
@@ -200,7 +198,8 @@ export async function buildMlbTeamProfile(
 
   // mlb_team_stats.team_code 는 canonical(Baseball-Reference) 컨벤션 — teamCode 파라미터와
   // 동일 컨벤션이라 정규화 없이 직접 매칭(mlb_schedule 과 달리 alias 변환 불필요).
-  const season = computeCurrentKSTYear();
+  // cycle 4319: 달력 연도 → 3월 경계 시즌 연도 (MLB 개막도 3월 말 — 1~2월에 새해 시즌 빈 조회 방지)
+  const season = kboSeasonYearAt();
   const statsResult = await supabase
     .from('mlb_team_stats')
     .select('pull_pct, cent_pct, oppo_pct, gb_pct, fb_pct, hard_hit_pct, ld_pct, iffb_pct, hr_fb_pct, launch_angle')
