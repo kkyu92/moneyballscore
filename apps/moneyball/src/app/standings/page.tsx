@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { shortTeamName, KBO_TEAM_COUNT, KBO_PLAYOFF_TEAM_COUNT, KBO_SEASON_YEAR, RECENT_FORM_GAMES, STANDINGS_ISR_HOURS, ELO_NEUTRAL, SITE_URL, parseRecent10Record, VENUE_RECORD_MIN_GAMES, VENUE_WIN_RATE_HIGH, VENUE_WIN_RATE_LOW, PRODUCTION_COHORT_RULES } from "@moneyball/shared";
+import { shortTeamName, KBO_TEAM_COUNT, KBO_PLAYOFF_TEAM_COUNT, KBO_SEASON_YEAR, KBO_GAMES_PER_TEAM, RECENT_FORM_GAMES, STANDINGS_ISR_HOURS, ELO_NEUTRAL, SITE_URL, parseRecent10Record, VENUE_RECORD_MIN_GAMES, VENUE_WIN_RATE_HIGH, VENUE_WIN_RATE_LOW, PRODUCTION_COHORT_RULES } from "@moneyball/shared";
 import { buildStandings } from "@/lib/standings/buildStandings";
 import { buildAllTeamAccuracy } from "@/lib/standings/buildTeamAccuracy";
 import { buildEloTrend } from "@/lib/standings/buildEloTrend";
@@ -116,6 +116,8 @@ export default async function StandingsPage() {
     buildEloTrend(),
   ]);
   const standings = standingsR.status === "fulfilled" ? standingsR.value : captureFallback(standingsR.reason, [], { route: "/standings", source: "buildStandings" });
+  // 전 팀 정규시즌 경기 소화 = 시즌 종료 (cycle 4347)
+  const seasonOver = standings.length > 0 && standings.every((t) => t.games >= KBO_GAMES_PER_TEAM);
   const teamAccuracyResult = teamAccuracyR.status === "fulfilled" ? teamAccuracyR.value : captureFallback(teamAccuracyR.reason, { rows: [], degraded: true }, { route: "/standings", source: "buildAllTeamAccuracy" });
   const teamAccuracy = teamAccuracyResult.rows;
   const eloTrend = eloTrendR.status === "fulfilled" ? eloTrendR.value : captureFallback(eloTrendR.reason, { points: [], teams: [], degraded: true }, { route: "/standings", source: "buildEloTrend" });
@@ -168,8 +170,8 @@ export default async function StandingsPage() {
           KBO 공식 집계 기준 · {STANDINGS_ISR_HOURS}시간마다 갱신
         </p>
         <p className="text-sm text-gray-700 dark:text-brand-300 leading-relaxed">
-          현재 정규시즌 {KBO_TEAM_COUNT}팀의 승·무·패, 승률, 게임차, 최근 {RECENT_FORM_GAMES}경기 성적을
-          실시간으로 표시. Elo 컬럼 = AI 모델 현재 팀 전력 평가 ({ELO_NEUTRAL} 기준 — 높을수록 강팀). 하단에서 팀별 적중률 + 30일 Elo 추이 차트도 확인하세요. 모델 방법론은{" "}
+          {seasonOver ? `${KBO_SEASON_YEAR} 정규시즌` : "현재 정규시즌"} {KBO_TEAM_COUNT}팀의 승·무·패, 승률, 게임차, 최근 {RECENT_FORM_GAMES}경기 성적을
+          {seasonOver ? " 표시." : " 실시간으로 표시."} Elo 컬럼 = AI 모델 현재 팀 전력 평가 ({ELO_NEUTRAL} 기준 — 높을수록 강팀). 하단에서 팀별 적중률 + 30일 Elo 추이 차트도 확인하세요. 모델 방법론은{" "}
           <Link
             href="/methodology"
             className="text-brand-500 hover:underline"
@@ -180,7 +182,14 @@ export default async function StandingsPage() {
         </p>
       </header>
 
-      {standings.length >= 2 && (() => {
+      {/* cycle 4347: 정규시즌 종료(전 팀 144경기) 후 KBO 공식 순위는 포스트시즌 결과 반영 최종 순위
+          (승률 순 아님) — 매직넘버 계산 무의미('5위 두산 가을야구 매직넘버 확정' 오표시). 숨기고 안내. */}
+      {seasonOver && (
+        <p role="note" className="rounded-lg border border-gray-200 dark:border-[var(--color-border)] bg-gray-50 dark:bg-[var(--color-surface-card)] px-4 py-3 text-sm text-gray-600 dark:text-gray-300">
+          {KBO_SEASON_YEAR} 정규시즌 종료 — 순위는 포스트시즌 결과를 반영한 KBO 최종 순위입니다 (승률 순과 다를 수 있음).
+        </p>
+      )}
+      {!seasonOver && standings.length >= 2 && (() => {
         const championshipMN = computeMagicNumber(standings[0], standings[1]);
         const playoffLeader = standings[KBO_PLAYOFF_TEAM_COUNT - 1];
         const playoffChaser = standings[KBO_PLAYOFF_TEAM_COUNT];
