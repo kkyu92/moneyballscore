@@ -18,6 +18,9 @@ function statusMap(detailedState: string): MlbGame['status'] {
   if (detailedState === 'Final') return 'final';
   if (detailedState === 'In Progress') return 'in_progress';
   if (detailedState.includes('Postponed')) return 'postponed';
+  // cycle 4334: 'Cancelled' 가 'scheduled' 로 떨어져 영구 '결과 대기' 로 남던 문제 — UI 는
+  // postponed 를 취소로 집계하므로 같은 버킷으로.
+  if (detailedState.includes('Cancelled')) return 'postponed';
   return 'scheduled';
 }
 

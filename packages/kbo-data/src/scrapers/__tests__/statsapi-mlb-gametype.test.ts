@@ -17,3 +17,12 @@ describe('fetchMlbSchedule gameType 필터 (cycle 4320)', () => {
     expect(out.map((g) => g.gamePk)).toEqual([4, 5, 6]);
   });
 });
+
+describe('fetchMlbSchedule status 매핑 (cycle 4334)', () => {
+  it('Cancelled → postponed', async () => {
+    const g = { ...game(7, 'R'), status: { detailedState: 'Cancelled' } };
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ dates: [{ games: [g] }] }))));
+    const out = await fetchMlbSchedule('2026-10-20');
+    expect(out[0].status).toBe('postponed');
+  });
+});
