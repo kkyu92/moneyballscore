@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { computeSeasonIsOngoing } from "@/lib/seasons/buildSeasonSummary";
 import Link from 'next/link';
 import { PickButton } from '@/components/picks/PickButton';
 import {
@@ -479,20 +480,42 @@ export default async function AnalysisIndexPage() {
             {todayData.bigMatchMode === 'no-games' ? (
               <>
                 <p className="text-4xl mb-2">😴</p>
-                <p className="text-lg font-medium">오늘은 KBO 휴식일</p>
+                {/* cycle 4349: 비시즌에도 '휴식일' + '내일 미리보기' 로 표시되던 문제 */}
+                <p className="text-lg font-medium">
+                  {computeSeasonIsOngoing(KBO_SEASON_YEAR) ? "오늘은 KBO 휴식일" : "시즌 오프 기간입니다"}
+                </p>
                 <div className="mt-4 flex gap-3 justify-center text-sm">
-                  <Link
-                    href="/reviews"
-                    className="text-brand-600 hover:underline"
-                  >
-                    어제 결과 보기 →
-                  </Link>
-                  <Link
-                    href="/predictions"
-                    className="text-brand-600 hover:underline"
-                  >
-                    내일 미리보기 →
-                  </Link>
+                  {computeSeasonIsOngoing(KBO_SEASON_YEAR) ? (
+                    <>
+                      <Link
+                        href="/reviews"
+                        className="text-brand-600 hover:underline"
+                      >
+                        어제 결과 보기 →
+                      </Link>
+                      <Link
+                        href="/predictions"
+                        className="text-brand-600 hover:underline"
+                      >
+                        내일 미리보기 →
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        href={`/seasons/${KBO_SEASON_YEAR}`}
+                        className="text-brand-600 hover:underline"
+                      >
+                        {KBO_SEASON_YEAR} 시즌 기록 →
+                      </Link>
+                      <Link
+                        href="/predictions"
+                        className="text-brand-600 hover:underline"
+                      >
+                        예측 기록 →
+                      </Link>
+                    </>
+                  )}
                 </div>
               </>
             ) : (
