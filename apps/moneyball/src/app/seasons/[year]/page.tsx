@@ -78,7 +78,8 @@ export default async function SeasonPage({ params }: PageProps) {
   const summary = await buildSeasonSummary(y);
   if (!summary) notFound();
 
-  const seasonStartDate = `${y}-04-01`;
+  // cycle 4317: 04-01 → 03-01 — 2024/2025 개막 주(03-21~31) 각 40경기가 집계에서 빠지던 문제
+  const seasonStartDate = `${y}-03-01`;
   const seasonEndDate = summary.isOngoing ? undefined : `${y}-11-30`;
   // wave-605: 수렴 픽 시즌 홈/어웨이·요일별·팀별 분리 성적 (monthly wave-600/602/603 재사용, 시즌 범위 한정 —
   // /seasons/[year] 에만 없던 gap. 순수 함수/컴포넌트 변경 없음, startDate/endDate 파라미터 그대로 재사용)

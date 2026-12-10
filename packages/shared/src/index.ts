@@ -369,7 +369,9 @@ export const KBO_SEASON_YEAR = kboSeasonYearAt();
  * 사이트 첫 예측 시작 시점 (4월 초) 기준 단일 source.
  * KBO_SEASON_YEAR 파생 — 매 시즌 KBO_SEASON_YEAR 1 라인 갱신 시 자동 동기.
  */
-export const KBO_SEASON_START_DATE = `${KBO_SEASON_YEAR}-04-01`;
+// cycle 4317: 04-01 → 03-01. 정규시즌 개막이 3월 말(2025-03-22, 2026-03-28)이라 04-01 이면 개막 주가
+// 시즌 집계에서 빠짐. 시범경기는 수집 단계에서 제외(KBO srId=0, Naver roundCode≠kbo_e)라 3월 경기 = 정규시즌.
+export const KBO_SEASON_START_DATE = `${KBO_SEASON_YEAR}-03-01`;
 
 /**
  * KBO 일일 예측 cron 갱신 시각 (KST) — guide / analysis (page + OG + Twitter) / about / predictions[date]

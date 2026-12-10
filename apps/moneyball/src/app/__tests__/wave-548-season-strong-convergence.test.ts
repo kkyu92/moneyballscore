@@ -8,7 +8,7 @@ import { FACTOR_PICK_STRONG, COMPOSITE_DUEL_MIN_VALID, KBO_SEASON_START_DATE, KB
 //     → 시즌 전체 강수렴 픽 성적 (limit 무시)
 //
 // 불변:
-//   KBO_SEASON_START_DATE = `${KBO_SEASON_YEAR}-04-01` (KBO_SEASON_YEAR 파생, 시즌 단일 source)
+//   KBO_SEASON_START_DATE = `${KBO_SEASON_YEAR}-03-01` (KBO_SEASON_YEAR 파생, 시즌 단일 source)
 //   startDate 있음 → effectiveLimit = Number.MAX_SAFE_INTEGER (시즌 전체 집계)
 //   UI: total > 0 시 "시즌 {wins}승{losses}패 ({pct}%)" — gray-300/gray-600 (이달보다 연함)
 
@@ -46,8 +46,8 @@ function computeRecord(
 const VALID = COMPOSITE_DUEL_MIN_VALID;
 
 describe('wave-548: KBO_SEASON_START_DATE 상수', () => {
-  it('KBO_SEASON_START_DATE = "<KBO_SEASON_YEAR>-04-01" (KBO_SEASON_YEAR 파생)', () => {
-    expect(KBO_SEASON_START_DATE).toBe(`${KBO_SEASON_YEAR}-04-01`);
+  it('KBO_SEASON_START_DATE = "<KBO_SEASON_YEAR>-03-01" (KBO_SEASON_YEAR 파생)', () => {
+    expect(KBO_SEASON_START_DATE).toBe(`${KBO_SEASON_YEAR}-03-01`);
   });
 
   it('KBO_SEASON_START_DATE 형식 — yyyy-MM-dd', () => {

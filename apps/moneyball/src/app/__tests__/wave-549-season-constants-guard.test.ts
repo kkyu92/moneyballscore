@@ -20,12 +20,12 @@ describe('wave-549: KBO_SEASON_YEAR ↔ KBO_SEASON_START_DATE 연도 일치 불�
     expect(KBO_SEASON_START_DATE).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  it('KBO_SEASON_START_DATE 월 = 04 (KBO 시즌 시작 4월 불변)', () => {
+  it('KBO_SEASON_START_DATE 월 = 03 (3월 말 개막 주 포함, cycle 4317)', () => {
     const month = KBO_SEASON_START_DATE.slice(5, 7);
-    expect(month).toBe('04');
+    expect(month).toBe('03');
   });
 
-  it('KBO_SEASON_START_DATE 일 = 01 (시즌 집계 기준일 4월 1일 불변)', () => {
+  it('KBO_SEASON_START_DATE 일 = 01 (시즌 집계 기준일 3월 1일)', () => {
     const day = KBO_SEASON_START_DATE.slice(8, 10);
     expect(day).toBe('01');
   });

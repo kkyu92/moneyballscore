@@ -1,6 +1,6 @@
 // wave-588: 시즌 리뷰 수렴 픽 성적 카드 박제
 // seasons/[year]/page.tsx 에 강수렴/완전수렴 픽 시즌 성적 카드 추가.
-// 시즌 시작일(`${y}-04-01`) 기준 전체 집계, ongoing 시즌은 endDate 없음.
+// 시즌 시작일(`${y}-03-01`) 기준 전체 집계, ongoing 시즌은 endDate 없음.
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
@@ -18,8 +18,8 @@ describe('wave-588: 시즌 리뷰 수렴 픽 성적 카드', () => {
     expect(seasonPageSrc).toContain('getRecentConvergencePickRecord');
   });
 
-  it('시즌 시작일 04-01 기준 조회', () => {
-    expect(seasonPageSrc).toContain('04-01');
+  it('시즌 시작일 03-01 기준 조회 (cycle 4317)', () => {
+    expect(seasonPageSrc).toContain('03-01');
   });
 
   it('수렴 픽 시즌 성적 섹션 존재', () => {
