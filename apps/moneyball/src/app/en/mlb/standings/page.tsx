@@ -73,7 +73,7 @@ function formatGB(gb: number | null): string {
 }
 
 export default async function MlbStandingsHubEn() {
-  const { standings, degraded: dbDegraded } = await buildMlbDivisionStandings();
+  const { standings, degraded: dbDegraded, regularSeasonOver } = await buildMlbDivisionStandings();
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -145,7 +145,7 @@ export default async function MlbStandingsHubEn() {
           {DIVISIONS.map((division) => {
             const rows = standings[league][division];
             const divisionMagicNumber =
-              rows.length >= 2 ? computeMagicNumber(rows[0], rows[1], MLB_GAMES_PER_TEAM) : null;
+              !regularSeasonOver && rows.length >= 2 ? computeMagicNumber(rows[0], rows[1], MLB_GAMES_PER_TEAM) : null;
             return (
               <div key={`${league}-${division}`} className="space-y-3">
                 <h3 className="text-sm font-semibold text-gray-600 dark:text-gray-300">
@@ -207,6 +207,7 @@ export default async function MlbStandingsHubEn() {
       ))}
 
       <footer className="text-xs text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-[var(--color-border)] pt-4 space-y-1">
+        {regularSeasonOver && <p className="font-medium">※ Regular season over — final regular-season records (postseason games excluded, no Magic Number).</p>}
         <p>
           ※ Order: descending win percentage (Win%) within each division. W-L counts final games only.
         </p>
