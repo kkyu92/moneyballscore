@@ -61,6 +61,29 @@ export function UserVsAIScorecard({ aiTotal, aiCorrect, yesterdayGames }: Props)
 
   const hasYesterdayPicks = yesterdayPicked.length > 0;
 
+  // 2026-12-10 (cycle 4329): 픽 기능 노출 숨김(#3273, user_picks 실사용 1건) 후속 — 픽 기록이
+  // 없는 방문자에겐 '팀을 픽해보세요' 권유·/picks 링크 대신 시즌 적중률만 표시.
+  // 기존 픽 사용자(localStorage 기록 있음)는 아래 대결 카드 그대로.
+  if (totalPicks === 0) {
+    return (
+      <section className="bg-white dark:bg-[var(--color-surface-card)] rounded-2xl border border-gray-200 dark:border-[var(--color-border)] p-6 text-center">
+        <h2 className="text-lg font-bold mb-2">이번 시즌 AI 적중률</h2>
+        <p className="text-3xl font-bold text-brand-600 dark:text-brand-400 tabular-nums">
+          {aiRate}%
+        </p>
+        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 tabular-nums">
+          {aiCorrect} / {aiTotal}경기 적중
+        </p>
+        <Link
+          href="/accuracy"
+          className="mt-3 inline-block text-xs text-brand-600 dark:text-brand-400 hover:underline"
+        >
+          적중 기록 자세히 →
+        </Link>
+      </section>
+    );
+  }
+
   return (
     <section className="bg-white dark:bg-[var(--color-surface-card)] rounded-2xl border border-gray-200 dark:border-[var(--color-border)] p-6">
       <div className="flex items-center justify-between mb-4">
@@ -110,7 +133,7 @@ export function UserVsAIScorecard({ aiTotal, aiCorrect, yesterdayGames }: Props)
       ) : (
         <div className="text-center py-2">
           <p className="text-sm text-gray-600 dark:text-gray-300 mb-1">
-            아직 픽한 경기가 없습니다
+            어제 픽한 경기가 없습니다
           </p>
           <p className="text-xs text-gray-500 dark:text-gray-300 mb-3">
             오늘 경기 카드에서 팀을 픽해보세요
