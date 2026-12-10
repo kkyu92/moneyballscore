@@ -89,7 +89,7 @@ export function getSeasonPhase(date: Date): SeasonPhase {
  *
  * `h2h_window.games = 50` — daily.ts 의 recent-form/h2h 공용 쿼리(`.limit(50)`, 두 팀
  * 어느 한쪽이라도 관련된 최근 final 경기, date-based 필터 아님)가 실제 source. 상대
- * 매치업 0건이면 KBO 공식 상대전적 페이지(`fetchHeadToHead`, 시즌 누적) fallback —
+ * 매치업 0건이면 0승0패 neutral (KBO 공식 페이지 fallback 은 2026-12-10 제거) —
  * MLB(`mlb-pipeline.ts`)도 시즌 시작~당일 누적만 사용. cycle 1226 도입 당시 "30일"
  * 로 박제된 값은 실제 쿼리 어디에도 구현된 적 없는 date-window — LLM agent 가 실제와
  * 다른 recency 가정으로 상대전적을 reasoning 하던 stale 문구 정정 (review-code heavy

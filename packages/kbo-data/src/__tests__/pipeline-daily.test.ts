@@ -743,10 +743,9 @@ describe('runDailyPipeline — mode 분기 + finish() 보장', () => {
       }
     });
 
-    // cycle 2776 review-code(heavy) — recentForm/h2h 스크래핑 fallback 이 실패해도
-    // errors[] 에 아무것도 안 남아 pipeline_runs.errors 로 진단 불가했던 silent catch.
-    // cycle 2775 verifiedCount 오발화 fix 와 동일 family (silent catch → 진단 불가).
-    it('recentForm/h2h 스크래핑 fallback 실패 → errors[] 에 남음 (silent catch 회귀 방지)', async () => {
+    // 2026-12-10 — KBO 공식 recentForm/h2h 스크래핑 fallback 제거 (파싱 실패 시 0 = 전패
+    // 반환, neutral 보다 해로움). DB 0건이면 scraper 호출 없이 neutral 로 예측 진행.
+    it('recentForm/h2h DB 0건 → scraper 호출 없이 neutral 로 예측 진행', async () => {
       const tables = baseTables();
       tables.players = {
         single: { data: { id: 999 }, error: null },
@@ -761,18 +760,16 @@ describe('runDailyPipeline — mode 분기 + finish() 보장', () => {
         vi.mocked(fetchGames).mockResolvedValue([
           makeGame({ gameTime: '18:30' }),
         ]);
-        vi.mocked(fetchRecentForm).mockRejectedValueOnce(new Error('KBO 스크래핑 timeout'));
-        vi.mocked(fetchHeadToHead).mockRejectedValueOnce(new Error('KBO H2H 500'));
+        vi.mocked(fetchRecentForm).mockClear();
+        vi.mocked(fetchHeadToHead).mockClear();
 
         const { runDailyPipeline } = await loadPipeline();
         const result = await runDailyPipeline('2026-04-22', 'predict', 'cron');
 
-        // 스크래핑 실패해도 pipeline 은 neutral 기본값으로 계속 진행 (기존 동작 유지)
         expect(result.predictionsGenerated).toBe(1);
-
-        // 실패 자체는 errors[] 에 남아야 진단 가능
-        expect(result.errors.some((e) => e.includes('recentForm fallback'))).toBe(true);
-        expect(result.errors.some((e) => e.includes('headToHead fallback'))).toBe(true);
+        expect(fetchRecentForm).not.toHaveBeenCalled();
+        expect(fetchHeadToHead).not.toHaveBeenCalled();
+        expect(result.errors.some((e) => e.includes('fallback'))).toBe(false);
       } finally {
         vi.useRealTimers();
       }
