@@ -17,7 +17,7 @@
 
 import type { TeamCode } from '@moneyball/shared';
 import { createClient } from '@supabase/supabase-js';
-import { RECENT_FORM_GAMES } from '@moneyball/shared';
+import { RECENT_FORM_GAMES, kboSeasonYearAt } from '@moneyball/shared';
 import { fetchGames, DEFAULT_PARK_FACTORS } from '../packages/kbo-data/src/scrapers/kbo-official';
 import { calculateRecentForm, calculateHeadToHead, type FinishedGame } from '../packages/kbo-data/src/engine/form';
 import { fetchNaverSchedule } from '../packages/kbo-data/src/scrapers/naver-schedule';
@@ -190,6 +190,32 @@ async function main() {
     const miss = sps.filter((sp) => !findPitcher(pitcherStats, sp.name, sp.team));
     assert(miss.length === 0, `${sps.length - miss.length}/${sps.length} 매칭 — 미매칭 ${miss.map((m) => `${m.name}(${m.team})`).join(', ')}`);
     return `${sps.length}/${sps.length} 매칭`;
+  });
+
+  // cycle 4342: 이번 비시즌에 고친 연도·상태 경계 회귀 점검
+  await check('시즌 연도 판정 (kboSeasonYearAt, 3월 경계)', true, async () => {
+    const y = kboSeasonYearAt(new Date(`${date}T03:00:00Z`));
+    assert(y === season, `kboSeasonYearAt(${date}) = ${y}, 기대 ${season} — 3월 이전 날짜로 실행했는지 확인`);
+    return `${y}`;
+  });
+
+  await check('지난 미확정 경기 (scheduled/live, 최근 30일)', false, async () => {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    assert(url && key, 'Supabase env 없음');
+    const db = createClient(url, key);
+    const { data, error } = await db
+      .from('games')
+      .select('game_date, external_game_id, status')
+      .in('status', ['scheduled', 'live'])
+      .gte('game_date', addDays(date, -30))
+      .lt('game_date', date)
+      .limit(20);
+    assert(!error, `games select: ${error?.message}`);
+    assert((data ?? []).length === 0,
+      `${data!.length}건 — ${data!.map((g) => `${g.game_date} ${g.external_game_id} ${g.status}`).join(', ')} ` +
+      '(verify 자가 복구 대상. 장기 잔류 시 scripts/reconcile-stale-kbo.ts)');
+    return '0건';
   });
 
   await check('MLB statsapi 일정 (보조)', false, async () => {
