@@ -1,8 +1,19 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 
+// 보안 헤더: CDN 레벨 부여 (함수 실행 0). 과거 middleware 가 전 요청 matcher 로 주입 →
+// 캐시 HIT 페이지까지 Node 함수 실행 = Fluid Active CPU 소모 (cycle 4303 이전).
+// middleware.ts SECURITY_HEADERS 와 동일 값 유지 (security-headers guard test).
+const SECURITY_HEADERS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  async headers() {
+    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+  },
 };
 
 // Sentry wrapper:
