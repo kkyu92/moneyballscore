@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
-import { assertSelectOk, MLB_PRODUCTION_COHORT_RULES } from '@moneyball/shared';
+import { fetchAllPages } from '@/lib/supabase/fetchAllPages';
+import { MLB_PRODUCTION_COHORT_RULES } from '@moneyball/shared';
 import { captureFallback } from '@/lib/observability/captureFallback';
 import {
   type PredRow,
@@ -74,14 +75,19 @@ export async function buildMlbAccuracySummary(locale: 'ko' | 'en' = 'ko'): Promi
   const supabase = await createClient();
   let degraded = false;
 
-  const scheduleResult = await supabase
-    .from('mlb_schedule')
-    .select('external_game_id, game_date, home_score, away_score')
-    .eq('status', 'final');
-
+  // cycle 4331: 단일 select 는 PostgREST 1000행 상한에서 잘림 (final 1312행 → 992경기 표시).
   let scheduleData: ScheduleFinalRow[] | null;
   try {
-    ({ data: scheduleData } = assertSelectOk(scheduleResult, 'buildMlbAccuracySummary mlb_schedule'));
+    scheduleData = await fetchAllPages<ScheduleFinalRow>(
+      (from, to) =>
+        supabase
+          .from('mlb_schedule')
+          .select('external_game_id, game_date, home_score, away_score')
+          .eq('status', 'final')
+          .order('external_game_id', { ascending: true })
+          .range(from, to),
+      'buildMlbAccuracySummary mlb_schedule',
+    );
   } catch (err) {
     degraded = true;
     scheduleData = captureFallback(err, [], { route: '/mlb/accuracy', source: 'buildMlbAccuracySummary mlb_schedule' });
@@ -89,17 +95,21 @@ export async function buildMlbAccuracySummary(locale: 'ko' | 'en' = 'ko'): Promi
   const scheduleRows = (scheduleData ?? []) as ScheduleFinalRow[];
   if (scheduleRows.length === 0) return { ...EMPTY_MLB_ACCURACY_SUMMARY, degraded };
 
-  const predResult = await supabase
-    .from('predictions')
-    .select('external_game_id, home_win_prob')
-    .eq('prediction_type', 'pre_game')
-    .eq('league', 'mlb')
-    .in('scoring_rule', MLB_PRODUCTION_COHORT_RULES)
-    .in('external_game_id', scheduleRows.map((s) => s.external_game_id));
-
+  // .in(external_game_id 1300개) 대신 코호트 전체를 페이지 단위로 — URL 길이·1000행 상한 회피.
   let predData: PredMiniRow[] | null;
   try {
-    ({ data: predData } = assertSelectOk(predResult, 'buildMlbAccuracySummary predictions'));
+    predData = await fetchAllPages<PredMiniRow>(
+      (from, to) =>
+        supabase
+          .from('predictions')
+          .select('external_game_id, home_win_prob')
+          .eq('prediction_type', 'pre_game')
+          .eq('league', 'mlb')
+          .in('scoring_rule', MLB_PRODUCTION_COHORT_RULES)
+          .order('id', { ascending: true })
+          .range(from, to),
+      'buildMlbAccuracySummary predictions',
+    );
   } catch (err) {
     degraded = true;
     predData = captureFallback(err, [], { route: '/mlb/accuracy', source: 'buildMlbAccuracySummary predictions' });

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
+import { fetchAllPages } from "@/lib/supabase/fetchAllPages";
 import { createClient } from "@/lib/supabase/server";
 import { captureFallback } from "@/lib/observability/captureFallback";
 import {
-  assertSelectOk,
   classifyWinnerProb,
   MLB_PRODUCTION_COHORT_RULES,
   normalizeMlbTeamCode,
   pickTierEmoji,
-  PREDICTIONS_HISTORY_LIMIT,
+  KBO_SEASON_START_DATE,
   SITE_URL,
   WINNER_TIER_LABEL,
   type WinnerConfidenceTier,
@@ -102,25 +102,36 @@ const TIER_ORDER: WinnerConfidenceTier[] = ['confident', 'lean', 'tossup'];
 async function getMlbPredictionDates(): Promise<DateStat[]> {
   const supabase = await createClient();
 
-  const scheduleResult = await supabase
-    .from('mlb_schedule')
-    .select('external_game_id, game_date, status, home_team_code, away_team_code, home_score, away_score')
-    .order('game_date', { ascending: false })
-    .limit(PREDICTIONS_HISTORY_LIMIT);
-  const { data: scheduleData } = assertSelectOk(scheduleResult, 'mlbPredictions.getMlbPredictionDates mlb_schedule');
-  const scheduleRows = (scheduleData ?? []) as MlbScheduleHistRow[];
+  // cycle 4331: 최신 200행 → 시즌 시작일 이후 전체 (페이지 단위). 200행이면 9~10월만 잡혀
+  // '누적 적중률' 61%(112/184) 가 /mlb 대시보드와 불일치. MLB 한 시즌 ~1300행+ → 1000행 상한 초과.
+  const scheduleRows = await fetchAllPages<MlbScheduleHistRow>(
+    (from, to) =>
+      supabase
+        .from('mlb_schedule')
+        .select('external_game_id, game_date, status, home_team_code, away_team_code, home_score, away_score')
+        .gte('game_date', KBO_SEASON_START_DATE)
+        .order('game_date', { ascending: false })
+        .order('external_game_id', { ascending: true })
+        .range(from, to),
+    'mlbPredictions.getMlbPredictionDates mlb_schedule',
+  );
   if (scheduleRows.length === 0) return [];
 
-  const predResult = await supabase
-    .from('predictions')
-    .select('external_game_id, home_win_prob')
-    .eq('prediction_type', 'pre_game')
-    .eq('league', 'mlb')
-    .in('scoring_rule', MLB_PRODUCTION_COHORT_RULES)
-    .in('external_game_id', scheduleRows.map((s) => s.external_game_id));
-  const { data: predData } = assertSelectOk(predResult, 'mlbPredictions.getMlbPredictionDates predictions');
+  const predData = await fetchAllPages<MlbPredMiniRow>(
+    (from, to) =>
+      supabase
+        .from('predictions')
+        .select('external_game_id, home_win_prob')
+        .eq('prediction_type', 'pre_game')
+        .eq('league', 'mlb')
+        .in('scoring_rule', MLB_PRODUCTION_COHORT_RULES)
+        .gte('mlb_game_date', KBO_SEASON_START_DATE)
+        .order('id', { ascending: true })
+        .range(from, to),
+    'mlbPredictions.getMlbPredictionDates predictions',
+  );
   const predByExternalId = new Map<string, MlbPredMiniRow>();
-  for (const p of (predData ?? []) as MlbPredMiniRow[]) {
+  for (const p of predData) {
     if (p.external_game_id) predByExternalId.set(p.external_game_id, p);
   }
 
