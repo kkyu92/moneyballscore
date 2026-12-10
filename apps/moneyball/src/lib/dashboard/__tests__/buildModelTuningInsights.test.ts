@@ -20,10 +20,15 @@ function makeSupabaseMock(opts: SupabaseMockOptions = {}) {
     select: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
     match: vi.fn().mockReturnThis(),
-    not: vi.fn().mockResolvedValue({
-      data: opts.selectError ? null : (opts.rows ?? []),
-      error: opts.selectError ?? null,
-    }),
+    not: vi.fn().mockReturnThis(),
+    order: vi.fn().mockReturnThis(),
+    // cycle 4355: selectAllPages 페이지 조회
+    range: vi.fn((from: number, to: number) =>
+      Promise.resolve({
+        data: opts.selectError ? null : (opts.rows ?? []).slice(from, to + 1),
+        error: opts.selectError ?? null,
+      }),
+    ),
   };
   return {
     from: vi.fn(() => builder),

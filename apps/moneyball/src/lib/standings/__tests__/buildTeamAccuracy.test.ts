@@ -12,10 +12,15 @@ function makeMock(opts: MockOptions = {}) {
     match: vi.fn().mockReturnThis(),
     in: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
-    not: vi.fn().mockResolvedValue({
-      data: opts.error ? null : (opts.data ?? []),
-      error: opts.error ?? null,
-    }),
+    not: vi.fn().mockReturnThis(),
+    order: vi.fn().mockReturnThis(),
+    // cycle 4355: selectAllPages 페이지 조회
+    range: vi.fn((from: number, to: number) =>
+      Promise.resolve({
+        data: opts.error ? null : (opts.data ?? []).slice(from, to + 1),
+        error: opts.error ?? null,
+      }),
+    ),
   };
   return { from: vi.fn().mockReturnValue(builder) };
 }

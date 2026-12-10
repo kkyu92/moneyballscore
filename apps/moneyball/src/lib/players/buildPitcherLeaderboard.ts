@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { selectAllPages } from "@/lib/supabase/fetchAllPages";
 import {
   KBO_TEAMS,
   assertSelectOk,
@@ -120,7 +121,8 @@ export async function buildPitcherLeaderboard(options: {
   const supabase = await createClient();
   // assertSelectOk — error 시 fail-loud (data=null silent fallback → 빈
   // leaderboard 위장 차단).
-  const queryResult = (await supabase
+  // cycle 4355: 리그 전체 집계 — 1000행 상한 대비 페이지 조회
+  const queryResult = (await selectAllPages((from, to) => supabase
     .from("predictions")
     .select(
       `
@@ -136,7 +138,9 @@ export async function buildPitcherLeaderboard(options: {
       `,
     )
     .eq("prediction_type", "pre_game")
-    .in("scoring_rule", PRODUCTION_COHORT_RULES as readonly string[])) as unknown as SelectResult<Row[]>;
+    .in("scoring_rule", PRODUCTION_COHORT_RULES as readonly string[])
+    .order("id", { ascending: true })
+    .range(from, to))) as unknown as SelectResult<Row[]>;
 
   const { data } = assertSelectOk(queryResult, "buildPitcherLeaderboard predictions");
   const rows = (data ?? []) as Row[];

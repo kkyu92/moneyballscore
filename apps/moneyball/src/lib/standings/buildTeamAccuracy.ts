@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { selectAllPages } from "@/lib/supabase/fetchAllPages";
 import { assertSelectOk, SMALL_SAMPLE_N, type ScoringRule, type TeamCode } from "@moneyball/shared";
 import { CURRENT_MODEL_FILTER } from "@/config/model";
 import { fetchStandings, type StandingRow } from "@moneyball/kbo-data";
@@ -91,7 +92,8 @@ export async function buildAllTeamAccuracy(
   const supabase = await createClient();
   let degraded = false;
 
-  const result = await supabase
+  // cycle 4355: 리그 전체 집계 — 2027 시즌 중 1000행 상한 초과 대비 페이지 조회
+  const result = await selectAllPages((from, to) => supabase
     .from("predictions")
     .select(
       `
@@ -104,7 +106,9 @@ export async function buildAllTeamAccuracy(
     )
     .in("scoring_rule", cohort)
     .eq("prediction_type", "pre_game")
-    .not("is_correct", "is", null);
+    .not("is_correct", "is", null)
+    .order("id", { ascending: true })
+    .range(from, to));
 
   let data: unknown[] | null = null;
   try {
@@ -145,7 +149,7 @@ export async function buildMatchupData(): Promise<MatchupDataResult> {
   const supabase = await createClient();
   let degraded = false;
 
-  const result = await supabase
+  const result = await selectAllPages((from, to) => supabase
     .from("predictions")
     .select(
       `
@@ -158,7 +162,9 @@ export async function buildMatchupData(): Promise<MatchupDataResult> {
     )
     .match(CURRENT_MODEL_FILTER)
     .eq("prediction_type", "pre_game")
-    .not("is_correct", "is", null);
+    .not("is_correct", "is", null)
+    .order("id", { ascending: true })
+    .range(from, to));
 
   let data: unknown[] | null = null;
   try {
@@ -234,7 +240,7 @@ export async function buildTeamBiasAnalysis(): Promise<TeamBiasAnalysisResult> {
   let degraded = false;
 
   const [predResult, standings] = await Promise.all([
-    supabase
+    selectAllPages((from, to) => supabase
       .from("predictions")
       .select(
         `
@@ -248,7 +254,9 @@ export async function buildTeamBiasAnalysis(): Promise<TeamBiasAnalysisResult> {
       )
       .match(CURRENT_MODEL_FILTER)
       .eq("prediction_type", "pre_game")
-      .not("is_correct", "is", null),
+      .not("is_correct", "is", null)
+      .order("id", { ascending: true })
+      .range(from, to)),
     fetchStandings().catch((err) =>
       captureFallback(err, [] as StandingRow[], { route: "buildTeamBiasAnalysis", source: "fetchStandings" }),
     ),
