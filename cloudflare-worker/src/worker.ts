@@ -325,8 +325,14 @@ async function logNaverSp(env: Env, todayKST: string): Promise<void> {
   await insertSpRows(env, rows, 'naver');
 }
 
-async function logSpConfirmation(env: Env): Promise<void> {
+export async function logSpConfirmation(env: Env, fetchImpl: typeof fetch = fetch): Promise<void> {
   const todayKST = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+  // cycle 4323: 오늘 KBO 경기 0건이면 skip — 비시즌에도 매일 15회 KBO /ws/(robots 전면 차단 경로,
+  // docs/compliance) + Naver 호출하던 것 제거. games 조회 실패 = fail-open.
+  if (!(await hasKboGamesOn(env, todayKST, fetchImpl))) {
+    console.log(`[Worker] sp-log skip — no KBO games ${todayKST}`);
+    return;
+  }
   await Promise.all([logKboSp(env, todayKST), logNaverSp(env, todayKST)]);
 }
 
