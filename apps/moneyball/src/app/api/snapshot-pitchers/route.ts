@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import * as Sentry from '@sentry/nextjs';
-import { errMsg } from '@moneyball/shared';
+import { errMsg, kboSeasonYearAt } from '@moneyball/shared';
 import { snapshotPitcherStats } from '@moneyball/kbo-data';
 
 /**
@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
   const season =
     typeof body.season === 'number' && body.season >= 2020 && body.season <= 2100
       ? body.season
-      : new Date().getFullYear();
+      : kboSeasonYearAt(); // 1~2월 = 직전 시즌 (cycle 4314)
 
   try {
     const result = await snapshotPitcherStats({ season });

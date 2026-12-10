@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { assertSelectOk, assertWriteOk, errMsg, PRODUCTION_COHORT_RULES, CONF_WIN_PROB_BUCKET_MID, CONF_WIN_PROB_BUCKET_HIGH, NEUTRAL_FACTOR, ELO_NEUTRAL_WIN_PCT, RETRO_MEMORY_CONFIDENCE, TEAM_BIAS_NEUTRAL, DEFAULT_WEIGHTS, SUPABASE_PAGE_SIZE } from '@moneyball/shared';
+import { assertSelectOk, assertWriteOk, errMsg, PRODUCTION_COHORT_RULES, CONF_WIN_PROB_BUCKET_MID, CONF_WIN_PROB_BUCKET_HIGH, NEUTRAL_FACTOR, ELO_NEUTRAL_WIN_PCT, RETRO_MEMORY_CONFIDENCE, TEAM_BIAS_NEUTRAL, DEFAULT_WEIGHTS, SUPABASE_PAGE_SIZE, kboSeasonYearAt } from '@moneyball/shared';
 import { MetricRegistry, type MetricDefinition } from '../context/metrics';
 import { DB_CONSTRAINTS } from '../pipeline/db-constraints';
 import { canonicalizeFactorKey } from './postview';
@@ -37,7 +37,7 @@ function createAdminClient(): DB {
  * param 은 테스트 가드용 (default = createAdminClient).
  */
 export async function updateCalibration(
-  season: number = new Date().getFullYear(),
+  season: number = kboSeasonYearAt(),
   dbInjected?: DB,
 ) {
   const db = dbInjected ?? createAdminClient();

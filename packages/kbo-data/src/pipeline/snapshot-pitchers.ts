@@ -26,7 +26,7 @@
  */
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { assertSelectOk, assertWriteOk, errMsg, type TeamCode } from '@moneyball/shared';
+import { assertSelectOk, assertWriteOk, errMsg, type TeamCode, kboSeasonYearAt } from '@moneyball/shared';
 import { fetchPitcherStats } from '../scrapers/fancy-stats';
 import type { PitcherStats } from '../types';
 import { DB_CONSTRAINTS } from './db-constraints';
@@ -119,7 +119,7 @@ export interface SnapshotResult {
 }
 
 export async function snapshotPitcherStats(opts: SnapshotOptions = {}): Promise<SnapshotResult> {
-  const season = opts.season ?? new Date().getFullYear();
+  const season = opts.season ?? kboSeasonYearAt();
   const capturedAt = opts.capturedAt ?? new Date().toISOString().slice(0, 10);
   const dryRun = opts.dryRun ?? false;
 
