@@ -1,5 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import {
+  KBO_SEASON_START_DATE,
+  MLB_GAMES_PER_TEAM,
   assertSelectOk,
   normalizeMlbTeamCode,
   MLB_DIVISIONS,
@@ -10,6 +12,7 @@ import {
   type MlbDivisionSide,
 } from "@moneyball/shared";
 import { captureFallback } from "@/lib/observability/captureFallback";
+import { selectAllPages } from "@/lib/supabase/fetchAllPages";
 
 // mlb/standings 전용 — 자체 datasource(별도 스크래퍼) 통합 대신 이미 수집된 mlb_schedule
 // (final 경기 home_score/away_score, MLB statsapi 원본) 로 W-L/GB 를 직접 계산.
@@ -46,11 +49,18 @@ interface MlbScheduleFinalRow {
 export async function buildMlbDivisionStandings(): Promise<MlbDivisionStandingsResult> {
   const supabase = await createClient();
   let degraded = false;
-  const result = await supabase
-    .from("mlb_schedule")
-    .select("home_team_code, away_team_code, home_score, away_score")
-    .eq("league", "mlb")
-    .eq("status", "final");
+  // cycle 4354: 단일 select → PostgREST 1000행 상한에 잘려 final 1350경기 중 1000경기만 집계
+  // (팀당 ~68경기 표시). 시즌 범위 페이지 조회 + 날짜 오름차순.
+  const result = await selectAllPages<MlbScheduleFinalRow>((from, to) =>
+    supabase
+      .from("mlb_schedule")
+      .select("home_team_code, away_team_code, home_score, away_score")
+      .eq("league", "mlb")
+      .eq("status", "final")
+      .gte("game_date", KBO_SEASON_START_DATE)
+      .order("game_date", { ascending: true })
+      .order("external_game_id", { ascending: true })
+      .range(from, to));
   let data: MlbScheduleFinalRow[] | null;
   try {
     ({ data } = assertSelectOk(result, "buildMlbDivisionStandings mlb_schedule"));
@@ -73,6 +83,8 @@ export async function buildMlbDivisionStandings(): Promise<MlbDivisionStandingsR
     const homeRec = record.get(homeCode);
     const awayRec = record.get(awayCode);
     if (!homeRec || !awayRec) continue;
+    // 포스트시즌 제외 — game_type 미저장이라 날짜순으로 팀별 정규시즌 경기 수(162)까지만 집계.
+    if (homeRec.wins + homeRec.losses >= MLB_GAMES_PER_TEAM || awayRec.wins + awayRec.losses >= MLB_GAMES_PER_TEAM) continue;
     if (g.home_score > g.away_score) {
       homeRec.wins += 1;
       awayRec.losses += 1;

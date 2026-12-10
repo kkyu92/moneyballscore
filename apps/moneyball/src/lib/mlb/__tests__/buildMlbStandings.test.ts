@@ -6,15 +6,15 @@ interface SupabaseMockOptions {
 }
 
 function makeSupabaseMock(opts: SupabaseMockOptions = {}) {
-  const scheduleBuilder = {
-    select: vi.fn().mockReturnThis(),
-    eq: vi.fn().mockReturnThis(),
-    then: (resolve: (v: { data: unknown; error: unknown }) => unknown) =>
-      resolve({
-        data: opts.error ? null : (opts.schedule ?? []),
-        error: opts.error ?? null,
-      }),
-  };
+  // cycle 4354: selectAllPages(.order/.range) 페이지 조회 mock
+  const scheduleBuilder: Record<string, unknown> = {};
+  for (const m of ['select', 'eq', 'gte', 'order']) scheduleBuilder[m] = vi.fn(() => scheduleBuilder);
+  scheduleBuilder.range = vi.fn((from: number, to: number) =>
+    Promise.resolve({
+      data: opts.error ? null : (opts.schedule ?? []).slice(from, to + 1),
+      error: opts.error ?? null,
+    }),
+  );
   return {
     from: vi.fn((table: string) => {
       if (table === 'mlb_schedule') return scheduleBuilder;
@@ -188,5 +188,20 @@ describe('buildMlbWildcardStandings', () => {
     const result = buildMlbWildcardStandings(standings);
     // 전부 0-0 이므로 pool 도 전부 0-0, 컷오프 자신도 wcGamesBehind=0
     expect(result.AL.every((r) => r.wcGamesBehind === 0)).toBe(true);
+  });
+
+  it('1000행 초과도 전부 집계 + 팀별 162경기 초과(포스트시즌)는 제외 (cycle 4354)', async () => {
+    const games = Array.from({ length: 170 }, () => ({
+      home_team_code: 'NYY', away_team_code: 'BAL', home_score: 5, away_score: 3,
+    }));
+    const filler = Array.from({ length: 1100 }, () => ({
+      home_team_code: 'LAD', away_team_code: 'SD', home_score: null, away_score: null,
+    }));
+    supabaseMock = makeSupabaseMock({ schedule: [...filler, ...games] });
+    const { buildMlbDivisionStandings } = await import('../buildMlbStandings');
+    const { standings } = await buildMlbDivisionStandings();
+    const nyy = standings.AL.East.find((r) => r.teamCode === 'NYY')!;
+    expect(nyy.wins).toBe(162);
+    expect(nyy.losses).toBe(0);
   });
 });
