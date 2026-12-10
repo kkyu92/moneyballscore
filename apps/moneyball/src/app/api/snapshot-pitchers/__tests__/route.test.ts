@@ -1,3 +1,4 @@
+import { kboSeasonYearAt } from '@moneyball/shared';
 // cycle 3403 — review-code(heavy): app/api/snapshot-pitchers 테스트 공백 보강
 
 import { describe, expect, it, vi, beforeEach } from 'vitest';
@@ -17,6 +18,7 @@ vi.mock('@sentry/nextjs', () => ({
 }));
 
 vi.mock('@moneyball/shared', () => ({
+  kboSeasonYearAt: () => 2026,
   errMsg: (e: unknown) => (e instanceof Error ? e.message : String(e)),
 }));
 
@@ -46,20 +48,20 @@ describe('POST /api/snapshot-pitchers', () => {
     expect(resp.status).toBe(401);
   });
 
-  it('season 미지정 → 현재 연도로 호출', async () => {
+  it('season 미지정 → 현재 시즌(kboSeasonYearAt)으로 호출', async () => {
     snapshotPitcherStatsMock.mockResolvedValue({ errors: 0 });
     const { POST } = await import('../route');
     const resp = await POST(makeRequest({}));
     expect(resp.status).toBe(200);
-    expect(snapshotPitcherStatsMock).toHaveBeenCalledWith({ season: new Date().getFullYear() });
+    expect(snapshotPitcherStatsMock).toHaveBeenCalledWith({ season: kboSeasonYearAt() });
   });
 
-  it('season 범위 밖(2019) → 현재 연도로 fallback', async () => {
+  it('season 범위 밖(2019) → 현재 시즌(kboSeasonYearAt)으로 fallback', async () => {
     snapshotPitcherStatsMock.mockResolvedValue({ errors: 0 });
     const { POST } = await import('../route');
     const resp = await POST(makeRequest({ season: 2019 }));
     expect(resp.status).toBe(200);
-    expect(snapshotPitcherStatsMock).toHaveBeenCalledWith({ season: new Date().getFullYear() });
+    expect(snapshotPitcherStatsMock).toHaveBeenCalledWith({ season: kboSeasonYearAt() });
   });
 
   it('season 유효 범위 내 → 그대로 전달', async () => {
