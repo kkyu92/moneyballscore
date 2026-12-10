@@ -1,0 +1,37 @@
+name: kbo-stale-reconcile
+
+# 수동 1회성 — 지난 날짜 scheduled/live 고정 KBO 경기를 Naver 로 재확인 (scripts/reconcile-stale-kbo.ts).
+# 로컬 환경에서 Naver API 가 막혀 있을 때 사용 (cycle 4338).
+on:
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: '기준일 (YYYY-MM-DD, 이 날짜 이전 경기 대상)'
+        required: true
+      lookback_days:
+        description: '조회 범위 (일)'
+        required: false
+        default: '200'
+
+permissions:
+  contents: read
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - name: Reconcile
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TARGET_DATE: ${{ inputs.target_date }}
+          LOOKBACK_DAYS: ${{ inputs.lookback_days }}
+        run: pnpm exec tsx scripts/reconcile-stale-kbo.ts "$TARGET_DATE" "$LOOKBACK_DAYS"

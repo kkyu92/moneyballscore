@@ -1628,7 +1628,7 @@ async function prefetchSchedule(
   return { upserted: payload.length, range: `${fromStr} ~ ${toStr}`, error: null };
 }
 
-async function updateAccuracy(
+export async function updateAccuracy(
   db: DB,
   leagueId: number,
   date: string,
