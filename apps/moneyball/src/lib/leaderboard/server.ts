@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { selectAllPages } from '@/lib/supabase/fetchAllPages';
 import { CURRENT_MODEL_FILTER } from '@/config/model';
 import {
   assertSelectOk,
@@ -41,24 +42,29 @@ export async function fetchLeaderboard(
 export async function fetchAiBaseline(mode: LeaderboardMode): Promise<AiBaseline | null> {
   const supabase = await createClient();
 
-  let query = supabase
-    .from('predictions')
-    .select('is_correct, verified_at')
-    .match(CURRENT_MODEL_FILTER)
-    .eq('prediction_type', 'pre_game')
-    .not('is_correct', 'is', null)
-    .not('verified_at', 'is', null);
+  // cycle 4356: 리그 전체 집계 — 2027 시즌 1000행 상한 초과 대비 페이지 조회
+  // 페이지마다 새 builder (supabase-js order() 는 누적 append).
+  const build = () => {
+    let query = supabase
+      .from('predictions')
+      .select('is_correct, verified_at')
+      .match(CURRENT_MODEL_FILTER)
+      .eq('prediction_type', 'pre_game')
+      .not('is_correct', 'is', null)
+      .not('verified_at', 'is', null);
 
   // weekly = KST 이번 주 월요일 이후, monthly = KST 이번 달 1일 이후.
   // season / all = 전체 누적 (CURRENT_MODEL_FILTER 가 이미 현 운영 모델만 추출하므로
   // season ≈ all 결과 동일하나 view 측은 명시적 분리).
-  if (mode === 'weekly') {
-    query = query.gte('verified_at', getKSTMondayUtcIso());
-  } else if (mode === 'monthly') {
-    query = query.gte('verified_at', getKSTMonthStartUtcIso());
-  }
+    if (mode === 'weekly') {
+      query = query.gte('verified_at', getKSTMondayUtcIso());
+    } else if (mode === 'monthly') {
+      query = query.gte('verified_at', getKSTMonthStartUtcIso());
+    }
+    return query;
+  };
 
-  const result = await query;
+  const result = await selectAllPages((from, to) => build().order('id', { ascending: true }).range(from, to));
   const { data } = assertSelectOk(result, `leaderboard.fetchAiBaseline(${mode})`);
   if (!data) return null;
 
