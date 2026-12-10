@@ -807,7 +807,8 @@ export default async function HomePage() {
             </ul>
           ) : (
             <p className="text-xs text-gray-400 dark:text-gray-500">
-              예측 대기 중
+              {/* cycle 4348: 0경기(휴식일·비시즌)에도 '예측 대기 중' 으로 표시되던 문구 */}
+              {games.length === 0 ? "오늘은 경기가 없습니다" : "예측 대기 중"}
             </p>
           )}
         </div>
