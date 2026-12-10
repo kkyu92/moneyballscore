@@ -72,7 +72,7 @@ function WcMagicNumberBadge({ value }: { value: number }) {
 }
 
 export default async function MlbWildCardHubEn() {
-  const { standings: divisionStandings, degraded: dbDegraded } = await buildMlbDivisionStandings();
+  const { standings: divisionStandings, degraded: dbDegraded, regularSeasonOver } = await buildMlbDivisionStandings();
   const wildcardStandings = buildMlbWildcardStandings(divisionStandings);
 
   const jsonLd = {
@@ -156,7 +156,7 @@ export default async function MlbWildCardHubEn() {
           const cutoff = rows[MLB_WILDCARD_COUNT - 1];
           const firstOut = rows[MLB_WILDCARD_COUNT];
           const wcMagicNumber =
-            cutoff && firstOut ? computeMagicNumber(cutoff, firstOut, MLB_GAMES_PER_TEAM) : null;
+            !regularSeasonOver && cutoff && firstOut ? computeMagicNumber(cutoff, firstOut, MLB_GAMES_PER_TEAM) : null;
           return (
             <div key={league} className="space-y-3" aria-labelledby={`wc-${league}-heading`}>
               <h3
@@ -214,6 +214,7 @@ export default async function MlbWildCardHubEn() {
       </section>
 
       <footer className="text-xs text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-[var(--color-border)] pt-4 space-y-1">
+        {regularSeasonOver && <p className="font-medium">※ Regular season over — final regular-season records (postseason games excluded, no Magic Number).</p>}
         <p>
           ※ This hub started as a Header NAV broken-link recovery layer — extended to a live Wild Card race using final mlb_schedule game results (cycle 2305).
         </p>

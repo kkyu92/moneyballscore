@@ -204,4 +204,25 @@ describe('buildMlbWildcardStandings', () => {
     expect(nyy.wins).toBe(162);
     expect(nyy.losses).toBe(0);
   });
+
+  it('하루 5경기 미만 날짜가 정규시즌 마지막 날 이후면 포스트시즌으로 제외 + regularSeasonOver', async () => {
+    const day = (d: string, n: number, home = 'LAD', away = 'SD') =>
+      Array.from({ length: n }, () => ({ game_date: d, home_team_code: home, away_team_code: away, home_score: 4, away_score: 2 }));
+    supabaseMock = makeSupabaseMock({
+      schedule: [...day('2026-09-27', 5), ...day('2026-10-01', 3, 'NYY', 'BAL')],
+    });
+    const { buildMlbDivisionStandings } = await import('../buildMlbStandings');
+    const r = await buildMlbDivisionStandings();
+    expect(r.regularSeasonOver).toBe(true);
+    expect(r.standings.NL.West.find((x) => x.teamCode === 'LAD')!.wins).toBe(5);
+    expect(r.standings.AL.East.find((x) => x.teamCode === 'NYY')!.wins).toBe(0);
+  });
+
+  it('시즌 중(마지막 날짜가 정규 경기일) → regularSeasonOver false', async () => {
+    supabaseMock = makeSupabaseMock({
+      schedule: Array.from({ length: 6 }, () => ({ game_date: '2026-07-01', home_team_code: 'LAD', away_team_code: 'SD', home_score: 1, away_score: 0 })),
+    });
+    const { buildMlbDivisionStandings } = await import('../buildMlbStandings');
+    expect((await buildMlbDivisionStandings()).regularSeasonOver).toBe(false);
+  });
 });

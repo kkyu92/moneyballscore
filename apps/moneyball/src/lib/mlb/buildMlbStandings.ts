@@ -37,9 +37,15 @@ type MlbDivisionStandings = Record<
 export interface MlbDivisionStandingsResult {
   standings: MlbDivisionStandings;
   degraded: boolean;
+  /** 정규시즌 마지막 날 이후 final 경기(포스트시즌)가 있음 = 정규시즌 종료. 매직넘버 숨김 판단용. */
+  regularSeasonOver: boolean;
 }
 
+/** 이 수 이상 final 경기가 열린 날 = 정규시즌 경기일 (포스트시즌은 하루 최대 4경기). */
+const MLB_REGULAR_DAY_MIN_GAMES = 5;
+
 interface MlbScheduleFinalRow {
+  game_date: string;
   home_team_code: string;
   away_team_code: string;
   home_score: number | null;
@@ -54,7 +60,7 @@ export async function buildMlbDivisionStandings(): Promise<MlbDivisionStandingsR
   const result = await selectAllPages<MlbScheduleFinalRow>((from, to) =>
     supabase
       .from("mlb_schedule")
-      .select("home_team_code, away_team_code, home_score, away_score")
+      .select("game_date, home_team_code, away_team_code, home_score, away_score")
       .eq("league", "mlb")
       .eq("status", "final")
       .gte("game_date", KBO_SEASON_START_DATE)
@@ -70,6 +76,14 @@ export async function buildMlbDivisionStandings(): Promise<MlbDivisionStandingsR
   }
   const rows = (data ?? []) as MlbScheduleFinalRow[];
 
+  // 포스트시즌 제외 — game_type 미저장. 하루 MLB_REGULAR_DAY_MIN_GAMES 경기 이상 열린 마지막 날을
+  // 정규시즌 마지막 날로 보고 그 이후 경기 제외 (+ 아래 팀별 162경기 cap).
+  const perDay = new Map<string, number>();
+  for (const g of rows) perDay.set(g.game_date, (perDay.get(g.game_date) ?? 0) + 1);
+  let lastRegularDate = "";
+  for (const [d, n] of perDay) if (n >= MLB_REGULAR_DAY_MIN_GAMES && d > lastRegularDate) lastRegularDate = d;
+  const regularSeasonOver = lastRegularDate !== "" && rows.some((g) => g.game_date > lastRegularDate);
+
   const record = new Map<MlbTeamCode, { wins: number; losses: number }>();
   for (const code of Object.keys(MLB_TEAMS) as MlbTeamCode[]) {
     record.set(code, { wins: 0, losses: 0 });
@@ -77,6 +91,7 @@ export async function buildMlbDivisionStandings(): Promise<MlbDivisionStandingsR
 
   for (const g of rows) {
     if (g.home_score == null || g.away_score == null || g.home_score === g.away_score) continue;
+    if (lastRegularDate && g.game_date > lastRegularDate) continue;
     const homeCode = normalizeMlbTeamCode(g.home_team_code);
     const awayCode = normalizeMlbTeamCode(g.away_team_code);
     if (!homeCode || !awayCode) continue;
@@ -120,7 +135,7 @@ export async function buildMlbDivisionStandings(): Promise<MlbDivisionStandingsR
       }));
     }
   }
-  return { standings, degraded };
+  return { standings, degraded, regularSeasonOver };
 }
 
 interface MlbTeamDivisionRank {

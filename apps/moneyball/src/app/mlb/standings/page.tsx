@@ -72,7 +72,7 @@ function formatGB(gb: number | null): string {
 }
 
 export default async function MlbStandingsHub() {
-  const { standings, degraded: dbDegraded } = await buildMlbDivisionStandings();
+  const { standings, degraded: dbDegraded, regularSeasonOver } = await buildMlbDivisionStandings();
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -143,7 +143,7 @@ export default async function MlbStandingsHub() {
           {DIVISIONS.map((division) => {
             const rows = standings[league][division];
             const divisionMagicNumber =
-              rows.length >= 2 ? computeMagicNumber(rows[0], rows[1], MLB_GAMES_PER_TEAM) : null;
+              !regularSeasonOver && rows.length >= 2 ? computeMagicNumber(rows[0], rows[1], MLB_GAMES_PER_TEAM) : null;
             return (
               <div key={`${league}-${division}`} className="space-y-3">
                 <h3 className="text-sm font-semibold text-gray-600 dark:text-gray-300">
@@ -205,6 +205,7 @@ export default async function MlbStandingsHub() {
       ))}
 
       <footer className="text-xs text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-[var(--color-border)] pt-4 space-y-1">
+        {regularSeasonOver && <p className="font-medium">※ 정규시즌 종료 — 정규시즌 최종 성적입니다 (포스트시즌 경기 제외, 매직넘버 미표시).</p>}
         <p>
           ※ 순서: division 안 승률(Win%) 내림차순. W-L 은 종료(final) 경기만 집계.
         </p>

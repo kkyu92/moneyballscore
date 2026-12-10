@@ -69,7 +69,7 @@ function WcMagicNumberBadge({ value }: { value: number }) {
 }
 
 export default async function MlbWildCardHub() {
-  const { standings: divisionStandings, degraded: dbDegraded } = await buildMlbDivisionStandings();
+  const { standings: divisionStandings, degraded: dbDegraded, regularSeasonOver } = await buildMlbDivisionStandings();
   const wildcardStandings = buildMlbWildcardStandings(divisionStandings);
 
   const jsonLd = {
@@ -152,7 +152,7 @@ export default async function MlbWildCardHub() {
           const cutoff = rows[MLB_WILDCARD_COUNT - 1];
           const firstOut = rows[MLB_WILDCARD_COUNT];
           const wcMagicNumber =
-            cutoff && firstOut ? computeMagicNumber(cutoff, firstOut, MLB_GAMES_PER_TEAM) : null;
+            !regularSeasonOver && cutoff && firstOut ? computeMagicNumber(cutoff, firstOut, MLB_GAMES_PER_TEAM) : null;
           return (
             <div key={league} className="space-y-3" aria-labelledby={`wc-${league}-heading`}>
               <h3
@@ -210,6 +210,7 @@ export default async function MlbWildCardHub() {
       </section>
 
       <footer className="text-xs text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-[var(--color-border)] pt-4 space-y-1">
+        {regularSeasonOver && <p className="font-medium">※ 정규시즌 종료 — 정규시즌 최종 성적입니다 (포스트시즌 경기 제외, 매직넘버 미표시).</p>}
         <p>
           ※ 종료된 경기 기록을 바탕으로 실시간 와일드카드 순위를 계산합니다.
         </p>
