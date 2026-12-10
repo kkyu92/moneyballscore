@@ -37,6 +37,7 @@ import { captureSilentDriftAlert, captureSparsePredictionAlert, captureCreditExh
 import { shouldNotifyPipelineStatus } from './notify-status-predicate';
 import { insertShadowRow, insertShadowRowV20 } from './shadow-cohort';
 import { DB_CONSTRAINTS } from './db-constraints';
+import { reconcileStaleGames } from './reconcile-stale';
 import {
   computePredictionHistory,
   type PredictionHistoryRow,
@@ -469,6 +470,15 @@ export async function runDailyPipeline(
     }
 
     await updateAccuracy(db, leagueId, targetDate, errors);
+
+    // cycle 4337: 지난 날짜 scheduled/live 고정 경기 Naver 재확인 → final/postponed + 적중 갱신.
+    try {
+      await reconcileStaleGames(db, leagueId, teamIdMap, targetDate, errors, (d) =>
+        updateAccuracy(db, leagueId, d, errors),
+      );
+    } catch (e) {
+      errors.push(`stale reconcile: ${errMsg(e)}`);
+    }
 
     try {
       await updateCalibration();
