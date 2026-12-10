@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const revalidate = 600; // REVIEWS_INDEX_ISR_SECONDS (Next.js 16 Turbopack: literal required)
+export const revalidate = 3600; // REVIEWS_INDEX_ISR_SECONDS (Next.js 16 Turbopack: literal required)
 
 interface VerifiedPredictionRow {
   is_correct: boolean | null;

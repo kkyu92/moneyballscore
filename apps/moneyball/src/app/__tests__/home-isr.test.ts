@@ -7,7 +7,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const PAGE_SRC = readFileSync(resolve(__dirname, "../page.tsx"), "utf8");
 
 describe("home HOME_ISR_SECONDS source-of-truth guard (silent drift family wave 175 cycle 1425)", () => {
-  it("app/page.tsx revalidate = 600 literal (Next.js 16 Turbopack: literal required)", () => {
-    expect(PAGE_SRC).toMatch(/export\s+const\s+revalidate\s*=\s*600\b/);
+  it("app/page.tsx revalidate = 1800 literal (Next.js 16 Turbopack: literal required)", () => {
+    expect(PAGE_SRC).toMatch(/export\s+const\s+revalidate\s*=\s*1800\b/);
   });
 });

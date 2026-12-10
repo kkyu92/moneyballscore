@@ -154,7 +154,7 @@ async function getGamePredictions(date: string): Promise<DateGame[]> {
   return (data ?? []) as unknown as DateGame[];
 }
 
-export const revalidate = 300; // PREDICTIONS_ISR_SECONDS (Next.js 16 Turbopack: literal required)
+export const revalidate = 1800; // PREDICTIONS_ISR_SECONDS (Next.js 16 Turbopack: literal required)
 
 // 빈 배열 = 빌드 시 사전렌더 없음 + 첫 요청 때 렌더 후 revalidate 주기로 캐시 (on-demand ISR).
 // 이 export 가 없으면 Next.js 는 [param] 라우트를 매 요청 동적 렌더한다 (revalidate 무시 →

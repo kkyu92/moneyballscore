@@ -21,10 +21,10 @@ import { ConvergenceDayOfWeekBadges } from "@/components/reviews/ConvergenceDayO
 import { ConvergenceTeamStatsBadges } from "@/components/reviews/ConvergenceTeamStatsBadges";
 import { ConvergenceStreakBadges } from "@/components/reviews/ConvergenceStreakBadges";
 
-// 진행 중인 시즌은 경기가 매일 추가되므로 10분마다 최신화, 종료 시즌은 1시간.
+// 시즌 집계는 하루 단위로 변하므로 1시간 주기 (cycle 4309: 10분→60분, 봇 재렌더 CPU 절감).
 // Next.js ISR 은 path별 다른 revalidate 를 동적으로 주지 못해 10분 (진행 시즌 기준)
 // 통일. 종료 시즌 페이지는 데이터 변동 없어서 오버헤드 미미.
-export const revalidate = 600; // SEASONS_ISR_SECONDS (Next.js 16 Turbopack: literal required)
+export const revalidate = 3600; // SEASONS_ISR_SECONDS (Next.js 16 Turbopack: literal required)
 
 interface PageProps {
   params: Promise<{ year: string }>;

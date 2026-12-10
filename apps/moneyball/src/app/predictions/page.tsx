@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const revalidate = 300; // PREDICTIONS_ISR_SECONDS (Next.js 16 Turbopack: literal required)
+export const revalidate = 1800; // PREDICTIONS_ISR_SECONDS (Next.js 16 Turbopack: literal required)
 
 interface TierCount {
   predicted: number;
