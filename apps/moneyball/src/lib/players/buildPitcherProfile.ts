@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { selectAllPages } from "@/lib/supabase/fetchAllPages";
 import {
   KBO_TEAMS,
   assertSelectOk,
@@ -134,7 +135,8 @@ export async function buildPitcherProfile(
 
   // assertSelectOk — predictions select error 시 fail-loud (기존엔 silent
   // 빈 등판 → "등판 기록 없음" 위장).
-  const predsResult = (await supabase
+  // cycle 4356: 리그 전체 집계 — 2027 시즌 1000행 상한 초과 대비 페이지 조회
+  const predsResult = (await selectAllPages((from, to) => supabase
     .from("predictions")
     .select(
       `
@@ -149,7 +151,9 @@ export async function buildPitcherProfile(
       `,
     )
     .eq("prediction_type", "pre_game")
-    .in("scoring_rule", PRODUCTION_COHORT_RULES as readonly string[])) as unknown as SelectResult<AppearanceRow[]>;
+    .in("scoring_rule", PRODUCTION_COHORT_RULES as readonly string[])
+    .order("id", { ascending: true })
+    .range(from, to))) as unknown as SelectResult<AppearanceRow[]>;
 
   const { data: preds } = assertSelectOk(
     predsResult,

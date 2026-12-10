@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { selectAllPages } from '@/lib/supabase/fetchAllPages';
 import { PredictionCardLive } from "@/components/predictions/PredictionCardLive";
 import { PlaceholderCardLive } from "@/components/predictions/PlaceholderCardLive";
 import { MiniGameCard } from "@/components/shared/MiniGameCard";
@@ -468,12 +469,15 @@ async function getSeasonAccuracy(): Promise<{
   const supabase = await createClient();
 
   // supabase silently returns null on DB error; assertSelectOk throws instead.
-  const predResult = await supabase
+  // cycle 4356: 리그 전체 집계 — 2027 시즌 1000행 상한 초과 대비 페이지 조회
+  const predResult = await selectAllPages((from, to) => supabase
     .from('predictions')
     .select('is_correct, reasoning')
     .eq('prediction_type', 'pre_game')
     .in('scoring_rule', PRODUCTION_COHORT_RULES)
-    .not('is_correct', 'is', null);
+    .not('is_correct', 'is', null)
+    .order('id', { ascending: true })
+    .range(from, to));
   const { data } = assertSelectOk(predResult, 'home.getSeasonAccuracy');
 
   if (!data || data.length === 0) {

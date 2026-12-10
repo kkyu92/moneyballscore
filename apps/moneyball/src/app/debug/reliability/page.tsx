@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { selectAllPages } from '@/lib/supabase/fetchAllPages';
 import { BRIER_BASELINE, CALIBRATION_AXIS_MIN, CALIBRATION_AXIS_MAX } from '@moneyball/shared';
 import { neutral, brand } from '@/lib/design-tokens';
 import { bucketize, brierScore, calibrationGap, resolveWinnerProb, type PredRow, type Bucket } from '@/lib/accuracy/buildAccuracyData';
@@ -198,14 +199,17 @@ function ReliabilityChart({ buckets }: { buckets: Bucket[] }) {
 
 export default async function ReliabilityPage() {
   const db = getAdminClient();
-  const { data, error } = await db
+  // cycle 4356: 리그 전체 집계 — 2027 시즌 1000행 상한 초과 대비 페이지 조회
+  const { data, error } = await selectAllPages((from, to) => db
     .from('predictions')
     .select('confidence, is_correct, verified_at, reasoning->homeWinProb')
     .match(CURRENT_MODEL_FILTER)
     .eq('prediction_type', 'pre_game')
     .not('verified_at', 'is', null)
     .not('is_correct', 'is', null)
-    .order('verified_at', { ascending: true });
+    .order('verified_at', { ascending: true })
+    .order('id', { ascending: true })
+    .range(from, to));
 
   if (error) {
     return (
