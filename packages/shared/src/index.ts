@@ -364,6 +364,18 @@ export function kboSeasonYearAt(date: Date = new Date()): number {
  */
 export const KBO_SEASON_YEAR = kboSeasonYearAt();
 
+/** DB games 데이터가 있는 첫 시즌 (2023 backfill). */
+export const KBO_FIRST_SEASON_YEAR = 2023;
+
+/**
+ * 시즌 리뷰 페이지/사이트맵 대상 연도 [2023 .. KBO_SEASON_YEAR] (cycle 4318). 하드코딩
+ * [2023, 2024, 2025, 2026] 이면 2027 개막 후 /seasons/2027 404 + 시즌 목록 카드 깨짐.
+ */
+export const KBO_SEASON_YEARS: readonly number[] = Array.from(
+  { length: KBO_SEASON_YEAR - KBO_FIRST_SEASON_YEAR + 1 },
+  (_, i) => KBO_FIRST_SEASON_YEAR + i,
+);
+
 /**
  * wave-548: KBO 시즌 예측 시작일 — 이번 시즌 강수렴 픽 성적 집계 기준일.
  * 사이트 첫 예측 시작 시점 (4월 초) 기준 단일 source.
