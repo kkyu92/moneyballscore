@@ -11,6 +11,8 @@ import type { AiBaseline, LeaderboardEntry, LeaderboardMode } from '@/lib/leader
 export const revalidate = 30; // LEADERBOARD_ISR_SECONDS (Next.js 16 Turbopack: literal required)
 
 export const metadata: Metadata = {
+  // 2026-12-10 숨김: 실사용 0 (user_picks 1건) — 색인 제외, 라우트는 유지.
+  robots: { index: false },
   title: '픽 리더보드 | 머니볼스코어',
   description:
     'KBO 승부예측 픽 순위. 이번 달 / 시즌 / 누적 3개 탭으로 적중률 1위에 도전하세요.',

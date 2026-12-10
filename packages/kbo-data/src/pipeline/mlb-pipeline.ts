@@ -803,6 +803,47 @@ async function runEloUpdate(db: DB, _date: string): Promise<{ gamesFound: number
 }
 
 // ─────────────────────────────────────────────
+// offseason gate (cycle 외 batch, 2026-12-10)
+// ─────────────────────────────────────────────
+/**
+ * 비시즌에 의미 없는 모드 (매일 같은 결과 재계산/재수집). statsapi_scrape 는 제외 —
+ * 일정 최초 수집 경로라 gate 하면 개막을 감지 못함. walk_forward 는 수동 전용.
+ */
+export const MLB_OFFSEASON_GATED_MODES: ReadonlySet<MlbPipelineMode> = new Set<MlbPipelineMode>([
+  'mlb_fancy_scrape',
+  'mlb_savant_scrape',
+  'mlb_shadow_train',
+  'mlb_elo_update',
+  'mlb_predict_final',
+]);
+
+function shiftDate(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * date 기준 [-3일, +1일] 안에 mlb_schedule 경기가 1건이라도 있으면 시즌 중.
+ * 없으면 비시즌 → gated 모드는 작업 skip (pipeline_runs 는 success 로 기록해
+ * /api/health/pipelines stale 감시 오경보 방지). 조회 실패 = fail-open (true).
+ */
+export async function isMlbInSeason(db: DB, date: string): Promise<boolean> {
+  try {
+    const { data, error } = await db
+      .from('mlb_schedule')
+      .select('game_date')
+      .gte('game_date', shiftDate(date, -3))
+      .lte('game_date', shiftDate(date, 1))
+      .limit(1);
+    if (error || !Array.isArray(data)) return true;
+    return data.length > 0;
+  } catch {
+    return true;
+  }
+}
+
+// ─────────────────────────────────────────────
 // main orchestrator
 // ─────────────────────────────────────────────
 export async function runMlbPipeline(
@@ -821,7 +862,12 @@ export async function runMlbPipeline(
   let rowsInserted = 0;
   let errors: string[] = [];
 
-  switch (mode) {
+  const offseasonSkip = MLB_OFFSEASON_GATED_MODES.has(mode) && !(await isMlbInSeason(db, date));
+  if (offseasonSkip) {
+    console.log(`[MLB] ${mode} skip — offseason (no mlb_schedule games within ${date} -3d..+1d)`);
+  }
+
+  if (!offseasonSkip) switch (mode) {
     case 'mlb_statsapi_scrape': {
       const r = await runStatsApiScrape(db, date);
       gamesFound = r.gamesFound;

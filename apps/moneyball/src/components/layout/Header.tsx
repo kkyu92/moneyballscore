@@ -102,13 +102,8 @@ const KBO_NAV: NavItem[] = [
       { href: "/seasons", label: "시즌 기록", description: "역대 시즌별 기록", icon: "database" },
     ],
   },
-  {
-    label: "커뮤니티",
-    items: [
-      { href: "/picks", label: "내 픽 기록", description: "내 예측과 AI 성과 비교", icon: "clipboard-check" },
-      { href: "/leaderboard", label: "픽 리더보드", description: "커뮤니티 예측 순위", icon: "award" },
-    ],
-  },
+  // "커뮤니티" (/picks, /leaderboard) 그룹 숨김 (2026-12-10): user_picks 전체 1건 — 실사용
+  // 없음. 라우트·기능은 유지 (직접 URL 접근 가능), 메뉴/푸터/검색/sitemap 노출만 제거.
 ];
 
 const MLB_NAV: NavItem[] = [

@@ -19,6 +19,9 @@ const EXCLUDED_ROOTS = new Set([
   'login',
   'settings',
   'community',
+  // 2026-12-10 숨김 (실사용 0) — 검색 STATIC_PAGES 의도적 제외
+  'picks',
+  'leaderboard',
   'v2-preview',
   'feed',
 ]);

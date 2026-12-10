@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { config } from '../middleware';
+import { config } from '../proxy';
 
 // cycle 4303: Next 16 middleware(proxy) 는 Node 런타임 함수. 전 요청 matcher 면 CDN 캐시
 // HIT 페이지까지 매 요청 함수 실행 → Vercel Fluid Active CPU 소모 (402 family).
@@ -15,7 +15,7 @@ describe('middleware scope guard', () => {
 
   it('next.config.ts headers() 가 middleware 와 동일한 보안 헤더를 전 경로에 부여', () => {
     const cfg = readFileSync(join(APP, 'next.config.ts'), 'utf8');
-    const mw = readFileSync(join(APP, 'src/middleware.ts'), 'utf8');
+    const mw = readFileSync(join(APP, 'src/proxy.ts'), 'utf8');
     expect(cfg).toMatch(/source: "\/:path\*", headers: SECURITY_HEADERS/);
     for (const [k, v] of [
       ['X-Content-Type-Options', 'nosniff'],

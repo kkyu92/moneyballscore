@@ -523,8 +523,20 @@ describe('runMlbPipeline', () => {
 
     // mlb_schedule select → scheduleGames, predictions delete/insert → builder
     let mlbScheduleSelected = false;
+    let offseasonGateChecked = false;
     (createClient as unknown as ReturnType<typeof vi.fn>).mockReturnValueOnce({
       from: vi.fn((table: string) => {
+        // 첫 mlb_schedule 호출 = isMlbInSeason offseason gate (select.gte.lte.limit) — 시즌 중 응답
+        if (table === 'mlb_schedule' && !offseasonGateChecked) {
+          offseasonGateChecked = true;
+          const gate = {
+            select: () => gate,
+            gte: () => gate,
+            lte: () => gate,
+            limit: () => Promise.resolve({ data: [{ game_date: DATE }], error: null }),
+          };
+          return gate;
+        }
         if (table === 'mlb_schedule' && !mlbScheduleSelected) {
           mlbScheduleSelected = true;
           return {
