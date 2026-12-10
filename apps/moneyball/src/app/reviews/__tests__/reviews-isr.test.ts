@@ -19,8 +19,8 @@ const MONTHLY_SRC = readFileSync(
 );
 
 describe("reviews REVIEWS_*_ISR_SECONDS source-of-truth guard (silent drift wave 133 cycle 1355)", () => {
-  it("reviews/page.tsx revalidate = 600 literal (Next.js 16 Turbopack: literal required)", () => {
-    expect(INDEX_SRC).toMatch(/export\s+const\s+revalidate\s*=\s*600\b/);
+  it("reviews/page.tsx revalidate = 3600 literal (Next.js 16 Turbopack: literal required)", () => {
+    expect(INDEX_SRC).toMatch(/export\s+const\s+revalidate\s*=\s*3600\b/);
     // build guard: route segment revalidate must be literal not identifier (Next.js 16 Turbopack)
   });
 

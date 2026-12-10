@@ -1321,7 +1321,7 @@ export const ACCURACY_ISR_SECONDS = ACCURACY_ISR_HOURS * 60 * 60;
  *
  * 변경 시 revalidate 값 자동 sync.
  */
-export const SEASONS_ISR_MINUTES = 10;
+export const SEASONS_ISR_MINUTES = 60;
 export const SEASONS_ISR_SECONDS = SEASONS_ISR_MINUTES * 60;
 
 /**
@@ -1337,7 +1337,7 @@ export const SEASONS_ISR_SECONDS = SEASONS_ISR_MINUTES * 60;
  *
  * 변경 시 revalidate 값 자동 sync.
  */
-export const PREDICTIONS_ISR_MINUTES = 5;
+export const PREDICTIONS_ISR_MINUTES = 30;
 export const PREDICTIONS_ISR_SECONDS = PREDICTIONS_ISR_MINUTES * 60;
 
 /**
@@ -1378,7 +1378,7 @@ export const DASHBOARD_ISR_SECONDS = DASHBOARD_ISR_HOURS * 60 * 60;
  *
  * 변경 시 revalidate 값 자동 sync.
  */
-export const REVIEWS_INDEX_ISR_MINUTES = 10;
+export const REVIEWS_INDEX_ISR_MINUTES = 60;
 export const REVIEWS_INDEX_ISR_SECONDS = REVIEWS_INDEX_ISR_MINUTES * 60;
 export const REVIEWS_WEEKLY_ISR_MINUTES = 30;
 export const REVIEWS_WEEKLY_ISR_SECONDS = REVIEWS_WEEKLY_ISR_MINUTES * 60;
@@ -1518,7 +1518,7 @@ export const LOTTO_TOP_PICK_COUNT = 10;
  *   3. LOTTO_RULE_COUNT (본 상수)
  */
 export const LOTTO_RULE_COUNT = 256;
-export const HOME_ISR_MINUTES = 10;
+export const HOME_ISR_MINUTES = 30;
 export const HOME_ISR_SECONDS = HOME_ISR_MINUTES * 60;
 export const SITEMAP_ISR_HOURS = 6;
 export const SITEMAP_ISR_SECONDS = SITEMAP_ISR_HOURS * 60 * 60;

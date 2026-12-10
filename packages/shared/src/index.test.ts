@@ -262,15 +262,15 @@ describe('KBO_TEAMS', () => {
   });
 
   it('SEASONS_ISR_SECONDS derives from SEASONS_ISR_MINUTES (silent drift wave 129 guard)', () => {
-    expect(SEASONS_ISR_MINUTES).toBe(10);
+    expect(SEASONS_ISR_MINUTES).toBe(60);
     expect(SEASONS_ISR_SECONDS).toBe(SEASONS_ISR_MINUTES * 60);
-    expect(SEASONS_ISR_SECONDS).toBe(600);
+    expect(SEASONS_ISR_SECONDS).toBe(3600);
   });
 
   it('PREDICTIONS_ISR_SECONDS derives from PREDICTIONS_ISR_MINUTES (silent drift wave 130 guard)', () => {
-    expect(PREDICTIONS_ISR_MINUTES).toBe(5);
+    expect(PREDICTIONS_ISR_MINUTES).toBe(30);
     expect(PREDICTIONS_ISR_SECONDS).toBe(PREDICTIONS_ISR_MINUTES * 60);
-    expect(PREDICTIONS_ISR_SECONDS).toBe(300);
+    expect(PREDICTIONS_ISR_SECONDS).toBe(1800);
   });
 
   it('MLB_LIVE_ISR_SECONDS derives from MLB_LIVE_ISR_MINUTES (silent drift wave 132 guard)', () => {
@@ -280,9 +280,9 @@ describe('KBO_TEAMS', () => {
   });
 
   it('REVIEWS_INDEX_ISR_SECONDS derives from REVIEWS_INDEX_ISR_MINUTES (silent drift wave 133 guard)', () => {
-    expect(REVIEWS_INDEX_ISR_MINUTES).toBe(10);
+    expect(REVIEWS_INDEX_ISR_MINUTES).toBe(60);
     expect(REVIEWS_INDEX_ISR_SECONDS).toBe(REVIEWS_INDEX_ISR_MINUTES * 60);
-    expect(REVIEWS_INDEX_ISR_SECONDS).toBe(600);
+    expect(REVIEWS_INDEX_ISR_SECONDS).toBe(3600);
   });
 
   it('REVIEWS_WEEKLY_ISR_SECONDS derives from REVIEWS_WEEKLY_ISR_MINUTES (silent drift wave 133 guard)', () => {
@@ -328,9 +328,9 @@ describe('KBO_TEAMS', () => {
   });
 
   it('HOME_ISR_SECONDS derives from HOME_ISR_MINUTES (silent drift wave 135 guard)', () => {
-    expect(HOME_ISR_MINUTES).toBe(10);
+    expect(HOME_ISR_MINUTES).toBe(30);
     expect(HOME_ISR_SECONDS).toBe(HOME_ISR_MINUTES * 60);
-    expect(HOME_ISR_SECONDS).toBe(600);
+    expect(HOME_ISR_SECONDS).toBe(1800);
   });
 
   it('SITEMAP_ISR_SECONDS derives from SITEMAP_ISR_HOURS (silent drift wave 135 guard)', () => {
@@ -879,7 +879,7 @@ describe('KBO_TEAM_SHORT_NAME + shortTeamName', () => {
     expect(INSIGHTS_ISR_SECONDS).toBe(86400);
     expect(SITEMAP_ISR_SECONDS).toBe(21600);
     expect(LOTTO_ISR_SECONDS).toBe(3600);
-    expect(HOME_ISR_SECONDS).toBe(600);
+    expect(HOME_ISR_SECONDS).toBe(1800);
   });
 
   it('shortTeamName helper — 유효 코드', () => {
