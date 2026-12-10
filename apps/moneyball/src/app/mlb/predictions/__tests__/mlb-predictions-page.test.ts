@@ -18,7 +18,10 @@ const FOOTER_SRC = readFileSync(
 describe("mlb/predictions/page.tsx — KBO /predictions parity MVP", () => {
   it("mlb_schedule 을 편성 경기 원천으로 쓰고 predictions 를 external_game_id 로 map (KBO games FK 모델 없음)", () => {
     expect(PAGE_SRC).toMatch(/from\('mlb_schedule'\)/);
-    expect(PAGE_SRC).toMatch(/in\('external_game_id', scheduleRows\.map/);
+    // cycle 4331: .in(ids) → 시즌 범위 페이지 조회 + predByExternalId map
+    expect(PAGE_SRC).toMatch(/predByExternalId\.set\(p\.external_game_id/);
+    expect(PAGE_SRC).toMatch(/gte\('game_date', KBO_SEASON_START_DATE\)/);
+    expect(PAGE_SRC).toMatch(/fetchAllPages</);
   });
 
   it("league='mlb' + MLB_PRODUCTION_COHORT_RULES 필터 (CE-fallback family 정합)", () => {
