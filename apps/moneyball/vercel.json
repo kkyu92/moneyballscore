@@ -1,3 +1,8 @@
 {
-  "ignoreCommand": "sh vercel-ignore.sh"
+  "ignoreCommand": "sh vercel-ignore.sh",
+  "git": {
+    "deploymentEnabled": {
+      "develop-cycle/**": false
+    }
+  }
 }
