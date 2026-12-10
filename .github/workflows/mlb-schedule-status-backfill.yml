@@ -32,17 +32,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Re-scrape last 3 KST dates
+      - name: Re-scrape last 3 KST dates + stale scheduled dates
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           set -e
           MLB_PIPELINE_URL="https://moneyballscore.vercel.app/api/mlb/pipeline"
           NOW_KST_EPOCH=$(( $(date -u +%s) + 9*3600 ))
-
+          DATES=""
           for OFFSET in 0 1 2; do
             TARGET_EPOCH=$(( NOW_KST_EPOCH - OFFSET*86400 ))
-            DATE=$(date -u -d "@${TARGET_EPOCH}" +%Y-%m-%d)
+            DATES="$DATES $(date -u -d "@${TARGET_EPOCH}" +%Y-%m-%d)"
+          done
+          # cycle 4335: 3일 창 밖에서 'scheduled' 로 남은 지난 경기 날짜도 재수집 (최근 10일분).
+          # 2026-10-26 WS 경기가 final 미반영으로 6주 방치된 사례 (cycle 4334). 조회 실패 시 3일 창만 진행.
+          CUTOFF=$(date -u -d "@$(( NOW_KST_EPOCH - 3*86400 ))" +%Y-%m-%d)
+          STALE=$(curl -sS --max-time 20 \
+            "${SUPABASE_URL}/rest/v1/mlb_schedule?select=game_date&status=eq.scheduled&game_date=lt.${CUTOFF}&order=game_date.desc&limit=200" \
+            -H "apikey: ${SUPABASE_KEY}" -H "Authorization: Bearer ${SUPABASE_KEY}" \
+            | python3 -c "import sys,json; rows=json.load(sys.stdin); print(' '.join(sorted({r['game_date'] for r in rows})[-10:]))" 2>/dev/null || echo "")
+          if [ -n "$STALE" ]; then
+            echo "::warning::3일 지난 scheduled 경기 날짜 재수집: $STALE"
+            DATES="$DATES $STALE"
+          fi
+
+          for DATE in $DATES; do
             echo "=== re-scraping $DATE ==="
             RESPONSE=$(curl -sS -w "\nHTTP_STATUS:%{http_code}" --max-time 60 \
               -X POST "$MLB_PIPELINE_URL" \
