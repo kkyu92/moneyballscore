@@ -19,6 +19,17 @@ function loadFixture(name: string): unknown {
 }
 
 describe('parseNaverSchedule', () => {
+  it('시범경기(roundCode=kbo_e) 제외, 정규(kbo_r)·roundCode 없음은 유지 (cycle 4316)', () => {
+    const g = (id: string, roundCode?: string | null) => ({
+      gameId: id, gameDate: '2027-03-12', gameDateTime: '2027-03-12T13:00:00', stadium: '사직',
+      homeTeamCode: 'LT', awayTeamCode: 'KT', statusCode: 'BEFORE', cancel: false, suspended: false,
+      ...(roundCode === undefined ? {} : { roundCode }),
+    });
+    const games = parseNaverSchedule({ result: { games: [
+      g('20270312KTLT02027', 'kbo_e'), g('20270328KTLT02027', 'kbo_r'), g('20270329KTLT02027'),
+    ] } } as never);
+    expect(games.map((x) => x.externalGameId.slice(0, 8))).toEqual(['20270328', '20270329']);
+  });
   it('2026-04-17 fixture — 5경기 (우천취소 3 + final 2)', () => {
     const fixture = loadFixture('naver-schedule-20260417.json');
     const games = parseNaverSchedule(fixture as never);
