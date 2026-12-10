@@ -3,7 +3,7 @@ import type { TeamCode } from '@moneyball/shared';
 import type { PitcherStats, TeamStats, EloRating, BatterStats } from '../types';
 import { errMsg, ELO_NEUTRAL, ELO_NEUTRAL_WIN_PCT, SCRAPER_RATE_LIMIT_DEFAULT_MS } from '@moneyball/shared';
 import { KBO_USER_AGENT, TEAM_NAME_MAP, assertResponseOk } from '../types';
-import { fetchKboPitcherBasic } from './kbo-pitcher';
+import { fetchKboPitcherBasic, fetchKboPitchersAllTeams } from './kbo-pitcher';
 import { fetchWithRetry } from './fetch-with-retry';
 
 const BASE_URL = 'https://www.kbofancystats.com';
@@ -253,7 +253,8 @@ export function mergePitcherStats(fancy: PitcherStats[], kbo: PitcherStats[]): P
  * 투수 시즌 스탯 수집 — Fancy Stats + KBO 공식 merge.
  *
  * Fancy Stats 는 WAR·xFIP·K/9 같은 고급 지표 제공하지만 top 50 리미트.
- * KBO 공식 Basic1 은 28명 + FIP 직접 계산만 가능. 두 소스 교집합은
+ * KBO 공식은 팀별 postback 으로 전 투수 (~290명, FIP 직접 계산) — 실패 시 Basic1
+ * 기본 화면 (규정이닝 충족 ~18명) fallback. 두 소스 교집합은
  * Fancy Stats 값 우선 (xFIP·WAR·K/9 보존), 차집합은 KBO 공식으로 보강
  * 해서 커버리지 최대화. era/innings 는 mergePitcherStats 가 KBO 값으로 채움.
  *
@@ -267,11 +268,17 @@ export function mergePitcherStats(fancy: PitcherStats[], kbo: PitcherStats[]): P
 export async function fetchPitcherStats(_season: number): Promise<PitcherStats[]> {
   const fancy = await fetchFancyStatsPitchers();
 
+  // 1순위: 팀별 전 투수 (규정이닝 무관). 실패 시 Basic1 기본 화면 (규정이닝 충족만).
   let kbo: PitcherStats[] = [];
   try {
-    kbo = await fetchKboPitcherBasic();
+    kbo = await fetchKboPitchersAllTeams();
   } catch (e) {
-    console.warn('[fetchPitcherStats] KBO Basic1 fallback skipped:', errMsg(e));
+    console.warn('[fetchPitcherStats] KBO team pitchers failed — Basic1 fallback:', errMsg(e));
+    try {
+      kbo = await fetchKboPitcherBasic();
+    } catch (e2) {
+      console.warn('[fetchPitcherStats] KBO Basic1 fallback skipped:', errMsg(e2));
+    }
   }
 
   return mergePitcherStats(fancy, kbo);

@@ -83,9 +83,9 @@ async function main() {
   let eloRatings: Awaited<ReturnType<typeof fetchEloRatings>> = [];
   await check('Fancy Stats 투수 (FIP/xFIP)', true, async () => {
     pitcherStats = await fetchPitcherStats(season);
-    // 2026 시즌 기준선: Fancy leaders + KBO Basic1 1페이지 merge = ~24명 (규정이닝 상위).
-    // 15 미만 = 소스 하나 이상 완전 고장.
-    assert(pitcherStats.length >= 15, `투수 ${pitcherStats.length}명 (<15) — 표 구조 변경 의심`);
+    // 기준선 (2026-12-10): Fancy leaders + KBO 팀별 전 투수 merge = 292명. 100 미만 =
+    // 팀별 postback 고장 → Basic1 기본 화면 fallback (~24명, 선발 매칭 급감).
+    assert(pitcherStats.length >= 100, `투수 ${pitcherStats.length}명 (<100) — KBO 팀별 수집 실패 의심`);
     const badFip = pitcherStats.filter((p) => !(p.fip > 0 && p.fip < 15)).length;
     assert(badFip / pitcherStats.length < 0.2, `FIP 비정상값 ${badFip}/${pitcherStats.length}`);
     return `${pitcherStats.length}명, FIP 비정상 ${badFip}`;
@@ -165,7 +165,8 @@ async function main() {
   });
 
   await check('선발투수 매칭률 (findPitcher)', false, async () => {
-    // 운영과 동일 — 매칭 실패 시 선발FIP/xFIP 중립값. 2026-08~09 실측 중립 35% (154/446).
+    // 운영과 동일 — 매칭 실패 시 선발FIP/xFIP 중립값. 2026-08~09 실측 중립 35% (154/446,
+    // 팀별 수집 도입 전).
     const sps = games.flatMap((g) => [
       g.homeSP && { name: g.homeSP, team: g.homeTeam as TeamCode },
       g.awaySP && { name: g.awaySP, team: g.awayTeam as TeamCode },
