@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { shortTeamName, SITE_URL, FACTOR_PICK_STRONG, FACTOR_PICK_COMPLETE, CONVERGENCE_RECORD_ALL_LIMIT, SMALL_SAMPLE_N } from "@moneyball/shared";
+import { shortTeamName, SITE_URL, FACTOR_PICK_STRONG, FACTOR_PICK_COMPLETE, CONVERGENCE_RECORD_ALL_LIMIT, SMALL_SAMPLE_N, KBO_SEASON_YEARS } from "@moneyball/shared";
 import { buildSeasonSummary, computeCurrentKSTYear } from "@/lib/seasons/buildSeasonSummary";
 import {
   getRecentConvergencePickRecord,
@@ -30,7 +30,7 @@ interface PageProps {
   params: Promise<{ year: string }>;
 }
 
-const SUPPORTED_YEARS = [2023, 2024, 2025, 2026];
+const SUPPORTED_YEARS = KBO_SEASON_YEARS; // cycle 4318: 하드코딩 → KBO_SEASON_YEAR 파생
 
 export function generateStaticParams() {
   return SUPPORTED_YEARS.map((y) => ({ year: String(y) }));

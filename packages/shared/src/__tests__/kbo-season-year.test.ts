@@ -12,3 +12,12 @@ describe('kboSeasonYearAt (KST 3월 경계)', () => {
     expect(kboSeasonYearAt(new Date('2027-03-28T00:00:00Z'))).toBe(2027);
   });
 });
+
+import { KBO_SEASON_YEARS, KBO_SEASON_YEAR, KBO_FIRST_SEASON_YEAR } from '../index';
+describe('KBO_SEASON_YEARS (cycle 4318)', () => {
+  it('2023 부터 현재 시즌까지 연속', () => {
+    expect(KBO_SEASON_YEARS[0]).toBe(KBO_FIRST_SEASON_YEAR);
+    expect(KBO_SEASON_YEARS[KBO_SEASON_YEARS.length - 1]).toBe(KBO_SEASON_YEAR);
+    expect(KBO_SEASON_YEARS.length).toBe(KBO_SEASON_YEAR - 2023 + 1);
+  });
+});

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_URL, CURRENT_SCORING_RULE } from "@moneyball/shared";
+import { SITE_URL, CURRENT_SCORING_RULE, KBO_SEASON_YEAR, KBO_SEASON_YEARS } from "@moneyball/shared";
 import { Breadcrumb } from "@/components/shared/Breadcrumb";
-import { computeCurrentKSTYear } from "@/lib/seasons/buildSeasonSummary";
+import { computeSeasonIsOngoing } from "@/lib/seasons/buildSeasonSummary";
 
 // 진행 시즌을 매일 반영하려면 인덱스도 짧게. 개별 시즌 페이지와 동일 10분.
 export const revalidate = 3600; // SEASONS_ISR_SECONDS (Next.js 16 Turbopack: literal required)
 
-const CURRENT_YEAR = computeCurrentKSTYear();
+// cycle 4318: 달력 연도(1/1 에 2027 '진행 중' 카드 → /seasons/2027 404, 2026 카드 소실) → KBO_SEASON_YEAR
+const CURRENT_YEAR = KBO_SEASON_YEAR;
 
 interface SeasonCard {
   year: number;
@@ -16,7 +17,7 @@ interface SeasonCard {
   ongoing?: boolean;
 }
 
-const PAST_SEASONS: SeasonCard[] = [
+const PAST_SEASON_NOTES: SeasonCard[] = [
   {
     year: 2025,
     subtitle: "정규시즌 + 포스트시즌 · 822경기",
@@ -34,14 +35,18 @@ const PAST_SEASONS: SeasonCard[] = [
   },
 ];
 
-const CURRENT_SEASON: SeasonCard = {
-  year: CURRENT_YEAR,
-  subtitle: "진행 중 · 매일 경기 결과 반영",
-  note: "오늘도 경기가 있으면 자동으로 업데이트됩니다.",
-  ongoing: true,
-};
-
-const SEASONS: SeasonCard[] = [CURRENT_SEASON, ...PAST_SEASONS];
+// 진행 중 여부는 ISR 재렌더 시점마다 판정 (모듈 상수면 빌드 시점 값에 고정)
+function buildSeasons(): SeasonCard[] {
+  const ongoing = computeSeasonIsOngoing(CURRENT_YEAR);
+  const current: SeasonCard = ongoing
+    ? { year: CURRENT_YEAR, subtitle: "진행 중 · 매일 경기 결과 반영", note: "오늘도 경기가 있으면 자동으로 업데이트됩니다.", ongoing: true }
+    : PAST_SEASON_NOTES.find((s) => s.year === CURRENT_YEAR) ?? { year: CURRENT_YEAR, subtitle: "시즌 종료", note: "정규시즌·포스트시즌 결과 요약." };
+  const past = [...KBO_SEASON_YEARS]
+    .filter((y) => y < CURRENT_YEAR)
+    .reverse()
+    .map((y) => PAST_SEASON_NOTES.find((s) => s.year === y) ?? { year: y, subtitle: "시즌 종료", note: "정규시즌·포스트시즌 결과 요약." });
+  return [current, ...past];
+}
 
 export const metadata: Metadata = {
   title: "KBO 시즌 리뷰",
@@ -88,7 +93,7 @@ export default function SeasonsIndexPage() {
       </header>
 
       <div className="grid md:grid-cols-2 gap-4">
-        {SEASONS.map((s) => (
+        {buildSeasons().map((s) => (
           <Link
             key={s.year}
             href={`/seasons/${s.year}`}
