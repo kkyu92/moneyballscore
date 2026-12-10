@@ -1,5 +1,5 @@
 /**
- * Next.js 16 Edge middleware
+ * Next.js 16 Proxy (구 middleware — v16 에서 middleware 파일 규약 deprecated, proxy 로 rename)
  *
  * 1. 보안 헤더: 모든 응답에 X-Content-Type-Options /
  *    Referrer-Policy / Permissions-Policy 주입.
@@ -42,7 +42,7 @@ function indexNowKeyResponse(pathname: string): NextResponse | null {
   });
 }
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const keyResponse = indexNowKeyResponse(req.nextUrl.pathname);
   if (keyResponse) {
     return secure(keyResponse);
