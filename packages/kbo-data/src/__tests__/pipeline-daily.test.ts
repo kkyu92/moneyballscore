@@ -255,7 +255,8 @@ function baseTables(): Tables {
         ],
         error: null,
       },
-      selectData: [],
+      // cycle 4324: 비시즌 gate(hasKboGamesNear) 통과용 — 팀 id 없는 행이라 최근폼/상대전적 계산엔 무영향
+      selectData: [{ id: 101 }],
     },
     predictions: { selectData: [] },
     pipeline_runs: { insert: { data: null, error: null } },
@@ -741,6 +742,19 @@ describe('runDailyPipeline — mode 분기 + finish() 보장', () => {
       } finally {
         vi.useRealTimers();
       }
+    });
+
+    it('깊은 비시즌 (games ±14일 0건) → fetchGames 호출 없이 success 종료 (cycle 4324)', async () => {
+      const tables = baseTables();
+      tables.games = { ...tables.games, selectData: [] };
+      const mock = createMockSupabase(tables);
+      vi.mocked(createClient).mockReturnValue(mock as never);
+      vi.mocked(fetchGames).mockClear();
+      const { runDailyPipeline } = await loadPipeline();
+      const result = await runDailyPipeline('2026-12-10', 'predict', 'cron');
+      expect(fetchGames).not.toHaveBeenCalled();
+      expect(result.gamesFound).toBe(0);
+      expect(result.errors).toHaveLength(0);
     });
 
     // 2026-12-10 — KBO 공식 recentForm/h2h 스크래핑 fallback 제거 (파싱 실패 시 0 = 전패
