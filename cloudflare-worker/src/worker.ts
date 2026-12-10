@@ -336,6 +336,42 @@ export async function logSpConfirmation(env: Env, fetchImpl: typeof fetch = fetc
   await Promise.all([logKboSp(env, todayKST), logNaverSp(env, todayKST)]);
 }
 
+/** health-alert.yml workflow_dispatch (GH_DISPATCH_PAT). 실패는 Sentry 로. */
+export async function dispatchHealthAlert(
+  env: Pick<Env, 'GH_DISPATCH_PAT' | 'GH_REPO' | 'SENTRY_DSN'>,
+  fetchImpl: typeof fetch = fetch,
+): Promise<boolean> {
+  const fail = async (msg: string) => {
+    console.error(`[Worker] ${msg}`);
+    if (env.SENTRY_DSN) await captureToSentry(env.SENTRY_DSN, new Error(msg), 'dispatchHealthAlert');
+    return false;
+  };
+  if (!env.GH_DISPATCH_PAT) return fail('health-alert dispatch skip — GH_DISPATCH_PAT 미설정');
+  try {
+    const resp = await fetchImpl(
+      `https://api.github.com/repos/${env.GH_REPO}/actions/workflows/health-alert.yml/dispatches`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${env.GH_DISPATCH_PAT}`,
+          Accept: 'application/vnd.github+json',
+          'User-Agent': 'moneyball-worker',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ref: 'main' }),
+      },
+    );
+    if (resp.status !== 204) {
+      const body = await resp.text().catch(() => '');
+      return fail(`health-alert dispatch failed: ${resp.status} ${body.slice(0, 200)}`);
+    }
+    console.log('[Worker] health-alert dispatched');
+    return true;
+  } catch (e) {
+    return fail(`health-alert dispatch error: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
+
 async function runSitemapWarmup(env: Env): Promise<void> {
   const headers = { 'User-Agent': 'moneyball-sitemap-warmup/1.0' };
   // GET (HEAD 는 CDN cache-miss 재검증 강제 못 함). 바디 버림.
@@ -492,6 +528,11 @@ export default {
       }
     } else if (cronExpr === '37 * * * *') {
       ctx.waitUntil(runSitemapWarmup(env));
+      // cycle 4326: GH Actions schedule 이 health-alert(매시 설정)를 실제론 하루 1~2회만 실행
+      // (2026-12-08~10 실측) → 3시간마다 워커가 workflow_dispatch 로 확실히 실행.
+      if (new Date(event.scheduledTime).getUTCHours() % 3 === 0) {
+        ctx.waitUntil(dispatchHealthAlert(env));
+      }
       // UTC 토요일 15:37 ≈ KST 일요일 00:37 — 주간 pitcher-snapshot (기존 GH cron 대체)
       const d = new Date(event.scheduledTime);
       if (d.getUTCDay() === 6 && d.getUTCHours() === 15) {
