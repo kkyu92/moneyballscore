@@ -8,7 +8,7 @@ import {
   classifyWinnerProb,
   KBO_FACTOR_COUNT,
   pickTierEmoji,
-  PREDICTIONS_HISTORY_LIMIT,
+  KBO_SEASON_START_DATE,
   PRODUCTION_COHORT_RULES,
   SITE_URL,
   WINNER_TIER_LABEL,
@@ -74,6 +74,9 @@ function emptyTierCounts(): Record<WinnerConfidenceTier, TierCount> {
 
 const TIER_ORDER: WinnerConfidenceTier[] = ['confident', 'lean', 'tossup'];
 
+/** 한 시즌 games 행 상한 (정규 720 + 포스트시즌 + 사전 적재 일정 여유, PostgREST max-rows 1000). */
+const PREDICTIONS_SEASON_ROW_LIMIT = 1000;
+
 async function getPredictionDates(): Promise<{ dates: DateStat[]; simplifiedMode: boolean }> {
   const supabase = await createClient();
 
@@ -88,8 +91,11 @@ async function getPredictionDates(): Promise<{ dates: DateStat[]; simplifiedMode
     )
     .eq('predictions.prediction_type', 'pre_game')
     .in('predictions.scoring_rule', PRODUCTION_COHORT_RULES as readonly string[])
+    // cycle 4330: 최신 200행 제한 → 시즌 시작일 이후 전체. 200행이면 8~10월만 잡혀 '누적 적중률'
+    // 이 92/151 로 홈(시즌 254/448)과 불일치 + 8월 이전 날짜 목록 누락. 시즌 ~700행 (≤ 1000).
+    .gte('game_date', KBO_SEASON_START_DATE)
     .order('game_date', { ascending: false })
-    .limit(PREDICTIONS_HISTORY_LIMIT);
+    .limit(PREDICTIONS_SEASON_ROW_LIMIT);
   const { data } = assertSelectOk(result, 'predictions.getPredictionDates');
 
   if (!data) return { dates: [], simplifiedMode: false };

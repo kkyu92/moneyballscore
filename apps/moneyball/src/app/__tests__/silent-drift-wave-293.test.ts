@@ -81,9 +81,10 @@ describe('silent drift wave 293 — home/search/predictions hardcoded limits →
     expect(src).not.toMatch(/\.limit\(200\)/);
   });
 
-  it('predictions/page.tsx: imports PREDICTIONS_HISTORY_LIMIT from @moneyball/shared', () => {
+  it('predictions/page.tsx: 시즌 시작일 이후 전체 조회 (cycle 4330 — 200행 제한 시 누적 적중률 불일치)', () => {
     const src = readFileSync(join(ROOT, 'src/app/predictions/page.tsx'), 'utf8');
-    expect(src).toMatch(/PREDICTIONS_HISTORY_LIMIT/);
+    expect(src).toMatch(/\.gte\('game_date', KBO_SEASON_START_DATE\)/);
+    expect(src).not.toMatch(/PREDICTIONS_HISTORY_LIMIT/);
   });
 
   it('PREDICTIONS_HISTORY_LIMIT constant value check', () => {
