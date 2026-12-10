@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { selectAllPages } from '@/lib/supabase/fetchAllPages';
 import { assertSelectOk, MLB_PRODUCTION_COHORT_RULES } from '@moneyball/shared';
 import { captureFallback } from '@/lib/observability/captureFallback';
 import { computeMlbCommunityVsAI, type CommunityVsAIResult } from '@/lib/picks/buildCommunityAccuracy';
@@ -47,12 +48,16 @@ export async function buildMlbCommunityVsAI(): Promise<{ stats: CommunityVsAIRes
   const pollRows = (pollData ?? []) as PollRow[];
   if (pollRows.length === 0) return { stats: EMPTY, degraded };
 
-  const scheduleResult = await supabase
+  const scheduleResult = await selectAllPages((from, to) =>
+      supabase
     .from('mlb_schedule')
     .select('external_game_id, home_score, away_score')
     .eq('status', 'final')
     .not('home_score', 'is', null)
-    .not('away_score', 'is', null);
+    .not('away_score', 'is', null)
+        .order('external_game_id', { ascending: true })
+        .range(from, to),
+    );
   let scheduleData: ScheduleFinalRow[] | null;
   try {
     ({ data: scheduleData } = assertSelectOk(scheduleResult, 'buildMlbCommunityVsAI mlb_schedule'));
@@ -63,13 +68,16 @@ export async function buildMlbCommunityVsAI(): Promise<{ stats: CommunityVsAIRes
   const scheduleRows = (scheduleData ?? []) as ScheduleFinalRow[];
   if (scheduleRows.length === 0) return { stats: EMPTY, degraded };
 
-  const predResult = await supabase
+  const predResult = await selectAllPages((from, to) =>
+      supabase
     .from('predictions')
     .select('external_game_id, home_win_prob')
     .eq('prediction_type', 'pre_game')
     .eq('league', 'mlb')
     .in('scoring_rule', MLB_PRODUCTION_COHORT_RULES)
-    .in('external_game_id', scheduleRows.map((s) => s.external_game_id));
+        .order('id', { ascending: true })
+        .range(from, to),
+    );
   let predData: PredMiniRow[] | null;
   try {
     ({ data: predData } = assertSelectOk(predResult, 'buildMlbCommunityVsAI predictions'));

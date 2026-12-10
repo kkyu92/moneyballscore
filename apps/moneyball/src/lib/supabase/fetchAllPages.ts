@@ -22,3 +22,24 @@ export async function fetchAllPages<T>(
   }
   return out;
 }
+
+/**
+ * fetchAllPages 의 {data, error} 반환판 — 기존 `assertSelectOk(result, ctx)` / captureFallback 흐름을
+ * 그대로 두고 쿼리 체인만 감쌀 때 사용. 첫 에러에서 멈추고 그 에러를 반환.
+ */
+export async function selectAllPages<T>(
+  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+  pageSize = 1000,
+  maxPages = 20,
+): Promise<{ data: T[] | null; error: { message: string } | null }> {
+  const out: T[] = [];
+  for (let i = 0; i < maxPages; i++) {
+    const from = i * pageSize;
+    const { data, error } = await page(from, from + pageSize - 1);
+    if (error) return { data: null, error };
+    const rows = data ?? [];
+    out.push(...rows);
+    if (rows.length < pageSize) break;
+  }
+  return { data: out, error: null };
+}

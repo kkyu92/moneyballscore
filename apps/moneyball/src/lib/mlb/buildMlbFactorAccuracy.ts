@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { selectAllPages } from '@/lib/supabase/fetchAllPages';
 import { assertSelectOk, MLB_PRODUCTION_COHORT_RULES, NEUTRAL_FACTOR } from '@moneyball/shared';
 import { captureFallback } from '@/lib/observability/captureFallback';
 import { FACTOR_LABELS } from '@/lib/predictions/factorLabels';
@@ -98,10 +99,14 @@ export async function buildMlbFactorAccuracy(locale: 'ko' | 'en' = 'ko'): Promis
   const supabase = await createClient();
   let degraded = false;
 
-  const scheduleResult = await supabase
+  const scheduleResult = await selectAllPages((from, to) =>
+      supabase
     .from('mlb_schedule')
     .select('external_game_id, home_score, away_score')
-    .eq('status', 'final');
+    .eq('status', 'final')
+        .order('external_game_id', { ascending: true })
+        .range(from, to),
+    );
   let scheduleData: ScheduleFinalRow[] | null;
   try {
     ({ data: scheduleData } = assertSelectOk(scheduleResult, 'buildMlbFactorAccuracy mlb_schedule'));
@@ -112,7 +117,8 @@ export async function buildMlbFactorAccuracy(locale: 'ko' | 'en' = 'ko'): Promis
   const scheduleRows = (scheduleData ?? []) as ScheduleFinalRow[];
   if (scheduleRows.length === 0) return { rows: [], degraded };
 
-  const predResult = await supabase
+  const predResult = await selectAllPages((from, to) =>
+      supabase
     .from('predictions')
     .select(
       'external_game_id, home_win_prob, home_sp_fip, away_sp_fip, home_sp_xfip, away_sp_xfip, home_lineup_woba, away_lineup_woba, home_bullpen_fip, away_bullpen_fip, home_war_total, away_war_total, home_lineup_xwoba, away_lineup_xwoba, home_lineup_barrel_pct, away_lineup_barrel_pct, home_elo, away_elo, home_recent_form, away_recent_form, head_to_head_rate',
@@ -120,7 +126,9 @@ export async function buildMlbFactorAccuracy(locale: 'ko' | 'en' = 'ko'): Promis
     .eq('prediction_type', 'pre_game')
     .eq('league', 'mlb')
     .in('scoring_rule', MLB_PRODUCTION_COHORT_RULES)
-    .in('external_game_id', scheduleRows.map((s) => s.external_game_id));
+        .order('id', { ascending: true })
+        .range(from, to),
+    );
   let predData: MlbFactorBreakdownRow[] | null;
   try {
     ({ data: predData } = assertSelectOk(predResult, 'buildMlbFactorAccuracy predictions'));

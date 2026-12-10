@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { selectAllPages } from '@/lib/supabase/fetchAllPages';
 import { assertSelectOk, MLB_PRODUCTION_COHORT_RULES, SMALL_SAMPLE_N, normalizeMlbTeamCode, type MlbTeamCode } from '@moneyball/shared';
 import { captureFallback } from '@/lib/observability/captureFallback';
 import { deriveMlbOutcome } from './deriveMlbOutcome';
@@ -33,10 +34,14 @@ export async function buildAllMlbTeamAccuracy(): Promise<{ rows: MlbTeamAccuracy
   const supabase = await createClient();
   let degraded = false;
 
-  const scheduleResult = await supabase
+  const scheduleResult = await selectAllPages((from, to) =>
+      supabase
     .from('mlb_schedule')
     .select('external_game_id, home_team_code, away_team_code, home_score, away_score')
-    .eq('status', 'final');
+    .eq('status', 'final')
+        .order('external_game_id', { ascending: true })
+        .range(from, to),
+    );
 
   let scheduleData: ScheduleFinalRow[] | null;
   try {
@@ -48,13 +53,16 @@ export async function buildAllMlbTeamAccuracy(): Promise<{ rows: MlbTeamAccuracy
   const scheduleRows = (scheduleData ?? []) as ScheduleFinalRow[];
   if (scheduleRows.length === 0) return { rows: [], degraded };
 
-  const predResult = await supabase
+  const predResult = await selectAllPages((from, to) =>
+      supabase
     .from('predictions')
     .select('external_game_id, home_win_prob')
     .eq('prediction_type', 'pre_game')
     .eq('league', 'mlb')
     .in('scoring_rule', MLB_PRODUCTION_COHORT_RULES)
-    .in('external_game_id', scheduleRows.map((s) => s.external_game_id));
+        .order('id', { ascending: true })
+        .range(from, to),
+    );
 
   let predData: PredMiniRow[] | null;
   try {
@@ -134,10 +142,14 @@ export async function buildMlbMatchupData(): Promise<{
   const supabase = await createClient();
   let degraded = false;
 
-  const scheduleResult = await supabase
+  const scheduleResult = await selectAllPages((from, to) =>
+      supabase
     .from('mlb_schedule')
     .select('external_game_id, home_team_code, away_team_code, home_score, away_score')
-    .eq('status', 'final');
+    .eq('status', 'final')
+        .order('external_game_id', { ascending: true })
+        .range(from, to),
+    );
 
   let scheduleData: ScheduleFinalRow[] | null;
   try {
@@ -149,13 +161,16 @@ export async function buildMlbMatchupData(): Promise<{
   const scheduleRows = (scheduleData ?? []) as ScheduleFinalRow[];
   if (scheduleRows.length === 0) return { matchups: [], homeAway: [], degraded };
 
-  const predResult = await supabase
+  const predResult = await selectAllPages((from, to) =>
+      supabase
     .from('predictions')
     .select('external_game_id, home_win_prob')
     .eq('prediction_type', 'pre_game')
     .eq('league', 'mlb')
     .in('scoring_rule', MLB_PRODUCTION_COHORT_RULES)
-    .in('external_game_id', scheduleRows.map((s) => s.external_game_id));
+        .order('id', { ascending: true })
+        .range(from, to),
+    );
 
   let predData: PredMiniRow[] | null;
   try {
@@ -255,10 +270,14 @@ export async function buildMlbTeamBiasAnalysis(): Promise<{ rows: MlbTeamBiasRow
   const supabase = await createClient();
   let degraded = false;
 
-  const scheduleResult = await supabase
+  const scheduleResult = await selectAllPages((from, to) =>
+      supabase
     .from('mlb_schedule')
     .select('external_game_id, home_team_code, away_team_code, home_score, away_score')
-    .eq('status', 'final');
+    .eq('status', 'final')
+        .order('external_game_id', { ascending: true })
+        .range(from, to),
+    );
 
   let scheduleData: ScheduleFinalRow[] | null;
   try {
@@ -270,13 +289,16 @@ export async function buildMlbTeamBiasAnalysis(): Promise<{ rows: MlbTeamBiasRow
   const scheduleRows = (scheduleData ?? []) as ScheduleFinalRow[];
   if (scheduleRows.length === 0) return { rows: [], degraded };
 
-  const predResult = await supabase
+  const predResult = await selectAllPages((from, to) =>
+      supabase
     .from('predictions')
     .select('external_game_id, home_win_prob')
     .eq('prediction_type', 'pre_game')
     .eq('league', 'mlb')
     .in('scoring_rule', MLB_PRODUCTION_COHORT_RULES)
-    .in('external_game_id', scheduleRows.map((s) => s.external_game_id));
+        .order('id', { ascending: true })
+        .range(from, to),
+    );
 
   let predData: PredMiniRow[] | null;
   try {

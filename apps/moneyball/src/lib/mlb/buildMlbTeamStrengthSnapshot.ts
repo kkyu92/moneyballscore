@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { selectAllPages } from '@/lib/supabase/fetchAllPages';
 import {
   assertSelectOk,
   normalizeMlbTeamCode,
@@ -44,12 +45,16 @@ export async function buildMlbTeamStrengthSnapshot(): Promise<MlbTeamStrengthRow
   const supabase = await createClient();
 
   // 전체 팀 단일 쿼리 — buildMlbDivisionStandings 와 동일 패턴(팀별 N+1 회피).
-  const result = await supabase
+  const result = await selectAllPages((from, to) =>
+      supabase
     .from('mlb_schedule')
     .select('game_date, home_team_code, away_team_code, home_score, away_score')
     .eq('league', 'mlb')
     .eq('status', 'final')
-    .order('game_date', { ascending: false });
+    .order('game_date', { ascending: false })
+        .order('external_game_id', { ascending: true })
+        .range(from, to),
+    );
 
   let data: MlbScheduleFinalRow[] | null;
   try {
