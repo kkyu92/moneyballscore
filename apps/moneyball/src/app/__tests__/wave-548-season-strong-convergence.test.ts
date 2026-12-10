@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { FACTOR_PICK_STRONG, COMPOSITE_DUEL_MIN_VALID, KBO_SEASON_START_DATE } from '@moneyball/shared';
+import { FACTOR_PICK_STRONG, COMPOSITE_DUEL_MIN_VALID, KBO_SEASON_START_DATE, KBO_SEASON_YEAR } from '@moneyball/shared';
 
 // wave-548: 이번 시즌 강수렴 픽 성적 — KBO_SEASON_START_DATE 기준 전체 집계
 //
@@ -46,8 +46,8 @@ function computeRecord(
 const VALID = COMPOSITE_DUEL_MIN_VALID;
 
 describe('wave-548: KBO_SEASON_START_DATE 상수', () => {
-  it('KBO_SEASON_START_DATE = "2026-04-01" (KBO_SEASON_YEAR 파생)', () => {
-    expect(KBO_SEASON_START_DATE).toBe('2026-04-01');
+  it('KBO_SEASON_START_DATE = "<KBO_SEASON_YEAR>-04-01" (KBO_SEASON_YEAR 파생)', () => {
+    expect(KBO_SEASON_START_DATE).toBe(`${KBO_SEASON_YEAR}-04-01`);
   });
 
   it('KBO_SEASON_START_DATE 형식 — yyyy-MM-dd', () => {
