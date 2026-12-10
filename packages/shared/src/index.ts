@@ -347,11 +347,22 @@ export const ACTIVE_FACTOR_KEYS = [
 export const KBO_FACTOR_COUNT = ACTIVE_FACTOR_KEYS.length;
 
 /**
+ * KST 기준 날짜 → 표시할 KBO 시즌 연도. 3월(시범경기·개막)부터 그해, 1~2월은 직전 시즌
+ * (비시즌엔 직전 시즌 기록이 "이번 시즌" 화면에 계속 보여야 함).
+ */
+export function kboSeasonYearAt(date: Date = new Date()): number {
+  const kst = new Date(date.getTime() + 9 * 3600_000);
+  const y = kst.getUTCFullYear();
+  return kst.getUTCMonth() >= 2 ? y : y - 1;
+}
+
+/**
  * 현재 KBO 시즌 연도 — standings / dashboard / OG image / metadata 의 "2026 KBO" / "2026 season" / "2026 시즌" 하드코딩 sweep 용 단일 source.
  * silent drift family wave 86 (cycle 1294) — wave 76 (KBO_TEAM_COUNT) / wave 83 (KBO_FACTOR_COUNT) 패턴의 KBO 시즌 차원 확장.
- * 매 시즌 끝 (11월) 다음 연도 1 라인 갱신 → 사이트 전반 자동 동기.
+ * cycle 4313: 수동 갱신 상수(2026 고정, 주석은 "11월 갱신" — 실제론 개막 전까지 2026 이 맞음) →
+ * kboSeasonYearAt() 자동 판정. 개막 시 갱신 누락으로 "2026 시즌" 라벨이 2027 데이터에 붙는 위험 제거.
  */
-export const KBO_SEASON_YEAR = 2026;
+export const KBO_SEASON_YEAR = kboSeasonYearAt();
 
 /**
  * wave-548: KBO 시즌 예측 시작일 — 이번 시즌 강수렴 픽 성적 집계 기준일.
