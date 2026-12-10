@@ -36,3 +36,15 @@ describe('UTC 03 batter-sync 비시즌 gate (cycle 4314)', () => {
     expect(urls.some((u) => u.includes('/api/sync-batter-stats'))).toBe(true);
   });
 });
+
+describe('SP 확정 로그 비시즌 gate (cycle 4323)', () => {
+  it('오늘 경기 0건 → KBO /ws/ · Naver 호출 안 함', async () => {
+    const urls = await fireAt03([]);
+    expect(urls.some((u) => u.includes('koreabaseball.com'))).toBe(false);
+    expect(urls.some((u) => u.includes('naver.com'))).toBe(false);
+  });
+  it('경기 있음 → 호출', async () => {
+    const urls = await fireAt03([{ id: 1 }]);
+    expect(urls.some((u) => u.includes('koreabaseball.com') || u.includes('naver.com'))).toBe(true);
+  });
+});
