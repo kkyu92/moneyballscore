@@ -8,23 +8,17 @@ interface SupabaseMockOptions {
 }
 
 function makeSupabaseMock(opts: SupabaseMockOptions = {}) {
-  const scheduleBuilder = {
-    select: vi.fn().mockReturnThis(),
-    eq: vi.fn().mockResolvedValue({
-      data: opts.scheduleError ? null : (opts.schedule ?? []),
-      error: opts.scheduleError ?? null,
-    }),
+  // cycle 4332: selectAllPages(.order().range()) 대응 — range 가 해당 구간 slice 를 resolve.
+  const pagedBuilder = (rows: unknown[] | undefined, error: { message: string } | null | undefined) => {
+    const b: Record<string, unknown> = {};
+    for (const m of ['select', 'eq', 'in', 'not', 'gte', 'lte', 'order']) b[m] = vi.fn(() => b);
+    b.range = vi.fn((from: number, to: number) =>
+      Promise.resolve({ data: error ? null : (rows ?? []).slice(from, to + 1), error: error ?? null }),
+    );
+    return b;
   };
-  const predsBuilder = {
-    select: vi.fn().mockReturnThis(),
-    eq: vi.fn().mockReturnThis(),
-    in: vi.fn().mockReturnThis(),
-    then: (resolve: (v: { data: unknown; error: unknown }) => unknown) =>
-      resolve({
-        data: opts.predsError ? null : (opts.preds ?? []),
-        error: opts.predsError ?? null,
-      }),
-  };
+  const scheduleBuilder = pagedBuilder(opts.schedule, opts.scheduleError);
+  const predsBuilder = pagedBuilder(opts.preds, opts.predsError);
   return {
     from: vi.fn((table: string) => {
       if (table === 'mlb_schedule') return scheduleBuilder;

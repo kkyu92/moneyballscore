@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { selectAllPages } from '@/lib/supabase/fetchAllPages';
 import { captureFallback } from '@/lib/observability/captureFallback';
 import {
   assertSelectOk,
@@ -527,10 +528,12 @@ async function fetchMlbConvergencePickDetailedResults(
     .from('mlb_schedule')
     .select('external_game_id, game_date, home_score, away_score, home_team_code, away_team_code')
     .eq('status', 'final')
-    .order('game_date', { ascending: false });
+    .order('game_date', { ascending: false })
+    .order('external_game_id', { ascending: true });
   if (startDate != null) scheduleQuery = scheduleQuery.gte('game_date', startDate);
   if (endDate != null) scheduleQuery = scheduleQuery.lte('game_date', endDate);
-  const scheduleResult = (await scheduleQuery) as SelectResult<
+  // cycle 4332: 시즌 전체(final 1312행) 는 PostgREST 1000행 상한 초과 → 페이지 조회
+  const scheduleResult = (await selectAllPages((from, to) => scheduleQuery.range(from, to))) as SelectResult<
     Array<{
       external_game_id: string;
       game_date: string;
@@ -557,7 +560,8 @@ async function fetchMlbConvergencePickDetailedResults(
   }
   if (!scheduleRows || scheduleRows.length === 0) return { results: [], degraded };
 
-  const predResult = (await supabase
+  const predResult = (await selectAllPages((from, to) =>
+      supabase
     .from('predictions')
     .select(`
       external_game_id,
@@ -568,7 +572,9 @@ async function fetchMlbConvergencePickDetailedResults(
     .eq('prediction_type', 'pre_game')
     .eq('league', 'mlb')
     .in('scoring_rule', MLB_PRODUCTION_COHORT_RULES)
-    .in('external_game_id', scheduleRows.map((s) => s.external_game_id))) as SelectResult<MlbPredBreakdownRow[]>;
+        .order('id', { ascending: true })
+        .range(from, to),
+    )) as SelectResult<MlbPredBreakdownRow[]>;
   let predRows: MlbPredBreakdownRow[] | null;
   try {
     ({ data: predRows } = assertSelectOk(predResult, 'fetchMlbConvergencePickDetailedResults predictions'));
