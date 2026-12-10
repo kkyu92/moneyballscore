@@ -89,6 +89,7 @@ async function recordPipelineCallFailure(
   mode: string,
   msg: string,
   fetchImpl: typeof fetch,
+  league?: 'mlb',
 ): Promise<void> {
   try {
     const runDate = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
@@ -106,6 +107,7 @@ async function recordPipelineCallFailure(
         status: 'error',
         errors: [msg.slice(0, 500)],
         triggered_by: 'worker',
+        ...(league ? { league } : {}),
       }),
     });
   } catch (e) {
@@ -175,26 +177,39 @@ function decideMlbMode(scheduledTime: number): MlbPipelineMode | null {
   return null;
 }
 
-async function callMlbPipeline(env: Env, mode: MlbPipelineMode, date?: string): Promise<void> {
+export async function callMlbPipeline(
+  env: Pick<Env, 'MLB_PIPELINE_URL' | 'CRON_SECRET' | 'SENTRY_DSN' | 'SUPABASE_URL' | 'SUPABASE_SERVICE_KEY'>,
+  mode: MlbPipelineMode,
+  date?: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<void> {
   const body: Record<string, string> = { mode, triggeredBy: 'cron' };
   if (date) body.date = date;
-
-  const resp = await fetch(env.MLB_PIPELINE_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${env.CRON_SECRET}`,
-    },
-    body: JSON.stringify(body),
-  });
-  if (!resp.ok) {
+  const label = `mlb-pipeline ${mode}${date ? ` date=${date}` : ''}`;
+  const started = Date.now();
+  let msg: string;
+  try {
+    const resp = await fetchImpl(env.MLB_PIPELINE_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${env.CRON_SECRET}`,
+      },
+      body: JSON.stringify(body),
+    });
+    if (resp.ok) {
+      console.log(`[Worker] ${label} ok (${Date.now() - started}ms)`);
+      return;
+    }
     const respBody = await resp.text().catch(() => '');
-    const msg = `mlb-pipeline ${mode}${date ? ` date=${date}` : ''} failed: ${resp.status} ${respBody.slice(0, 300)}`;
-    console.error(`[Worker] ${msg}`);
-    if (env.SENTRY_DSN) await captureToSentry(env.SENTRY_DSN, new Error(msg), 'callMlbPipeline');
-    return;
+    msg = `worker: ${label} HTTP ${resp.status} after ${Date.now() - started}ms: ${respBody.slice(0, 300)}`;
+  } catch (e) {
+    msg = `worker: ${label} fetch error after ${Date.now() - started}ms: ${e instanceof Error ? e.message : String(e)}`;
   }
-  console.log(`[Worker] mlb-pipeline ${mode}${date ? ` date=${date}` : ''} ok`);
+  console.error(`[Worker] ${msg}`);
+  // cycle 4341: KBO callPipeline 과 동일 — 실패를 pipeline_runs error 행으로 (원인 추적)
+  await recordPipelineCallFailure(env, mode, msg, fetchImpl, 'mlb');
+  if (env.SENTRY_DSN) await captureToSentry(env.SENTRY_DSN, new Error(msg), 'callMlbPipeline');
 }
 
 /**
