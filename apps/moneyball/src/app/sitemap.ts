@@ -107,7 +107,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/seasons`, lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
     // /picks — page.tsx 자체 `robots: { index: false }` (개인화 "내 픽 기록", 색인 가치 0).
     // sitemap 노출은 모순 (/search 와 동일 패턴, cycle 2579 review-code heavy 4th category — cycle 2613 acquisition sweep 재발견).
-    { url: `${SITE_URL}/leaderboard`, lastModified: now, changeFrequency: 'daily', priority: 0.7 },
+    // /leaderboard — 2026-12-10 숨김 (user_picks 1건, page robots noindex). sitemap 제외.
     // /lotto hub — weekly 갱신.
     { url: `${SITE_URL}/lotto`, lastModified: now, changeFrequency: 'weekly', priority: 0.6 },
     // /lotto/methodology — 통계 분석 방법론. /lotto/archive/[date] 는 lottoArchiveRoutes (아래) 가 동적 URL 추가.

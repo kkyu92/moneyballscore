@@ -39,14 +39,7 @@ const SITEMAP_COLUMNS: FooterColumn[] = [
       { href: "/calendar", label: "월별 캘린더", enLabel: "Monthly Calendar" },
     ],
   },
-  {
-    title: "커뮤니티",
-    enTitle: "Community",
-    links: [
-      { href: "/picks", label: "내 픽 기록", enLabel: "My Picks" },
-      { href: "/leaderboard", label: "픽 리더보드", enLabel: "Picks Leaderboard" },
-    ],
-  },
+  // "커뮤니티" 컬럼 (/picks, /leaderboard) 숨김 (2026-12-10, 실사용 0) — Header 와 동일.
   {
     title: "팀·선수",
     enTitle: "Teams & Players",

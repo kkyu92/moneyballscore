@@ -1,7 +1,7 @@
 /**
  * Footer unit test — plan #19 Step 4 (cycle 1046).
  *
- * 의도: Footer sitemap 7 column structure + accordion summary + keyboard nav 검증.
+ * 의도: Footer sitemap 6 column structure + accordion summary + keyboard nav 검증.
  */
 
 import { describe, it, expect } from "vitest";
@@ -17,9 +17,9 @@ describe("Footer", () => {
     expect(sitemap).toBeInTheDocument();
   });
 
-  it("7 column heading (AI 예측 / 커뮤니티 / 팀·선수 / 리뷰·시즌 / 도움말 / MLB / 로또) 박제", () => {
+  it("6 column heading (AI 예측 / 팀·선수 / 리뷰·시즌 / 도움말 / MLB / 로또) 박제 — 커뮤니티 2026-12-10 숨김", () => {
     render(<Footer />);
-    const titles = ["AI 예측", "커뮤니티", "팀·선수", "리뷰·시즌", "도움말", "MLB", "로또"];
+    const titles = ["AI 예측", "팀·선수", "리뷰·시즌", "도움말", "MLB", "로또"];
     for (const title of titles) {
       expect(screen.getByRole("heading", { level: 2, name: title })).toBeInTheDocument();
     }
@@ -67,7 +67,7 @@ describe("Footer", () => {
   it("accordion details default open 박제 (open attribute)", () => {
     const { container } = render(<Footer />);
     const detailsList = container.querySelectorAll("details");
-    expect(detailsList.length).toBe(7);
+    expect(detailsList.length).toBe(6);
     detailsList.forEach((d) => expect(d).toHaveAttribute("open"));
   });
 
@@ -85,7 +85,7 @@ describe("Footer", () => {
     const footer = screen.getByRole("contentinfo");
     expect(within(footer).getByRole("navigation", { name: "Sitemap" })).toBeInTheDocument();
     expect(within(footer).getByRole("navigation", { name: "Legal" })).toBeInTheDocument();
-    const titles = ["AI Predictions", "Community", "Teams & Players", "Reviews & Seasons", "Help", "MLB", "Lotto"];
+    const titles = ["AI Predictions", "Teams & Players", "Reviews & Seasons", "Help", "MLB", "Lotto"];
     for (const title of titles) {
       expect(screen.getByRole("heading", { level: 2, name: title })).toBeInTheDocument();
     }
