@@ -79,23 +79,68 @@ function decideMode(scheduledTime: number): PipelineMode | null {
   return null;
 }
 
-async function callPipeline(env: Env, mode: PipelineMode): Promise<void> {
-  const resp = await fetch(env.PIPELINE_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${env.CRON_SECRET}`,
-    },
-    body: JSON.stringify({ mode, triggeredBy: 'cron' }),
-  });
-  if (!resp.ok) {
-    const body = await resp.text().catch(() => '');
-    const msg = `pipeline ${mode} failed: ${resp.status} ${body.slice(0, 300)}`;
-    console.error(`[Worker] ${msg}`);
-    if (env.SENTRY_DSN) await captureToSentry(env.SENTRY_DSN, new Error(msg), 'callPipeline');
-    return;
+/**
+ * 파이프라인 호출 실패를 pipeline_runs 에 status='error' 로 기록 (cycle 4340).
+ * announce 00:17 UTC 가 12-09·12-10 실패 행조차 없이 누락 — 워커 측 실패(HTTP 오류·fetch 예외)가
+ * Sentry(DSN 조회 불가 환경)에만 가서 원인 추적 불가. 기록 자체 실패는 무시.
+ */
+async function recordPipelineCallFailure(
+  env: Pick<Env, 'SUPABASE_URL' | 'SUPABASE_SERVICE_KEY'>,
+  mode: string,
+  msg: string,
+  fetchImpl: typeof fetch,
+): Promise<void> {
+  try {
+    const runDate = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+    await fetchImpl(`${env.SUPABASE_URL}/rest/v1/pipeline_runs`, {
+      method: 'POST',
+      headers: {
+        apikey: env.SUPABASE_SERVICE_KEY,
+        Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal',
+      },
+      body: JSON.stringify({
+        run_date: runDate,
+        mode,
+        status: 'error',
+        errors: [msg.slice(0, 500)],
+        triggered_by: 'worker',
+      }),
+    });
+  } catch (e) {
+    console.error('[Worker] recordPipelineCallFailure failed:', e);
   }
-  console.log(`[Worker] pipeline ${mode} ok`);
+}
+
+export async function callPipeline(
+  env: Pick<Env, 'PIPELINE_URL' | 'CRON_SECRET' | 'SENTRY_DSN' | 'SUPABASE_URL' | 'SUPABASE_SERVICE_KEY'>,
+  mode: PipelineMode,
+  fetchImpl: typeof fetch = fetch,
+): Promise<void> {
+  const started = Date.now();
+  let msg: string;
+  try {
+    const resp = await fetchImpl(env.PIPELINE_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${env.CRON_SECRET}`,
+      },
+      body: JSON.stringify({ mode, triggeredBy: 'cron' }),
+    });
+    if (resp.ok) {
+      console.log(`[Worker] pipeline ${mode} ok (${Date.now() - started}ms)`);
+      return;
+    }
+    const body = await resp.text().catch(() => '');
+    msg = `worker: pipeline ${mode} HTTP ${resp.status} after ${Date.now() - started}ms: ${body.slice(0, 300)}`;
+  } catch (e) {
+    msg = `worker: pipeline ${mode} fetch error after ${Date.now() - started}ms: ${e instanceof Error ? e.message : String(e)}`;
+  }
+  console.error(`[Worker] ${msg}`);
+  await recordPipelineCallFailure(env, mode, msg, fetchImpl);
+  if (env.SENTRY_DSN) await captureToSentry(env.SENTRY_DSN, new Error(msg), 'callPipeline');
 }
 
 // ─────────────────────────────────────────────
