@@ -44,7 +44,9 @@ home_win_prob 기록은 2026-05-13 (v1.8) 부터.
 **MLB** — 정정 완료: WS 10-26 final 재수집, statsapi 삭제 미개최 4경기 postponed, `Cancelled`/`Completed Early`/`Game Over` 매핑 수정(#3292/#3294),
 상태 보정 워크플로가 3일 지난 scheduled 날짜도 재수집(#3293). 824807(08-02 조기 종료)·823490(09-27 Cancelled) 은 배포 후 자동 보정 대상.
 
-**KBO** — 미해결 (근거 확보 불가: 작업 환경에서 Naver API 타임아웃, KBO 공식은 robots 정책상 수집 보류):
+**KBO** — cycle 4338 정리 완료 (`scripts/reconcile-stale-kbo.ts`): 07-21 OBKT final(2-2 무승부), 08-16 HHSS·08-28 KTSS/WOOB postponed, 포스트시즌 5경기 final. 잔여 포스트시즌 4건(10-21/23/28/31) 은 Naver 에도 종료 기록 없음 — 유지.
+
+(이하 cycle 4336 당시 기록) 미해결 (근거 확보 불가: 작업 환경에서 Naver API 타임아웃, KBO 공식은 robots 정책상 수집 보류):
 - 정규시즌 `scheduled 0-0` 고정 3경기 + 예측 각 3건: 20260816HHSS0, 20260828KTSS0, 20260828WOOB0. 같은 날 다른 경기 다수가 postponed (08-28 은 3/5) → 우천취소 추정이나 미확인.
 - `live 2-2` 고정 1경기 + 예측 4건: 20260721OBKT0 (07-21 14:50 UTC 이후 갱신 없음).
 - 포스트시즌 9경기 (33331021~, 55551026~1101) `scheduled 0-0` — `fetchGames` 가 `srId: '0'`(정규시즌)만 조회해 포스트시즌 결과는 원래 수집 안 함.
