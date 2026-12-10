@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { selectAllPages } from "@/lib/supabase/fetchAllPages";
 import { createClient } from "@/lib/supabase/server";
 import { AccuracySummary } from "@/components/dashboard/AccuracySummary";
 import { AccuracyChart } from "@/components/dashboard/AccuracyChart";
@@ -68,7 +69,8 @@ interface OverviewRow {
 async function getOverview(): Promise<OverviewRow[]> {
   const supabase = await createClient();
   // assertSelectOk — DB 오류 시 data=null silent fallback 차단. fail-loud → /dashboard error.tsx boundary 처리.
-  const result = (await supabase
+  // cycle 4355: 리그 전체 집계 — 1000행 상한 대비 페이지 조회
+  const result = (await selectAllPages((from, to) => supabase
     .from("predictions")
     .select(
       `
@@ -83,7 +85,9 @@ async function getOverview(): Promise<OverviewRow[]> {
     .eq("prediction_type", "pre_game")
     .match(CURRENT_MODEL_FILTER)
     .not("is_correct", "is", null)
-    .order("game_id", { ascending: true })) as SelectResult<OverviewRow[]>;
+    .order("game_id", { ascending: true })
+    .order("id", { ascending: true })
+    .range(from, to))) as SelectResult<OverviewRow[]>;
 
   const { data } = assertSelectOk(result, "dashboard getOverview");
   return (data ?? []) as OverviewRow[];
