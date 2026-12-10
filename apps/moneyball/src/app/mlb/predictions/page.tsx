@@ -67,6 +67,8 @@ interface DateStat {
   total: number;
   predicted: number;
   missing: number;
+  /** 예측 있는 경기 중 아직 final/postponed 아닌 수 — 진짜 결과 대기 (cycle 4343). */
+  awaiting: number;
   cancelled: number;
   verified: number;
   correct: number;
@@ -144,6 +146,7 @@ async function getMlbPredictionDates(): Promise<DateStat[]> {
         total: 0,
         predicted: 0,
         missing: 0,
+        awaiting: 0,
         cancelled: 0,
         verified: 0,
         correct: 0,
@@ -164,6 +167,7 @@ async function getMlbPredictionDates(): Promise<DateStat[]> {
       entry.predicted += 1;
       const tier = classifyWinnerProb(pred.home_win_prob);
       entry.tiers[tier].predicted += 1;
+      if (s.status !== 'postponed' && s.status !== 'final') entry.awaiting += 1;
       if (s.status !== 'postponed') {
         const { isCorrect } = deriveMlbOutcome({
           homeWinProb: pred.home_win_prob,
@@ -203,7 +207,7 @@ export default async function MlbPredictionsPage() {
   const counts = {
     all: dates.length,
     verified: dates.filter((d) => d.verified > 0).length,
-    pending: dates.filter((d) => d.verified === 0).length,
+    pending: dates.filter((d) => d.verified === 0 && d.awaiting > 0).length,
   };
 
   const tierCounts = {
@@ -322,7 +326,7 @@ export default async function MlbPredictionsPage() {
         <div className="flex flex-col gap-2" data-predictions-list>
           {dates.map((d) => {
             const accuracy = d.verified > 0 ? d.correct / d.verified : 0;
-            const status = d.verified > 0 ? 'verified' : 'pending';
+            const status = d.verified > 0 ? 'verified' : d.awaiting > 0 ? 'pending' : 'closed';
             const tierChips = TIER_ORDER.filter((tier) => d.tiers[tier].predicted > 0);
             const tiersPresent = tierChips.join(' ');
             return (
@@ -370,7 +374,7 @@ export default async function MlbPredictionsPage() {
                           {d.correct}/{d.verified} 적중 ({Math.round(accuracy * 100)}%)
                         </div>
                       ) : (
-                        <div className="text-sm text-gray-400 dark:text-gray-500">결과 대기</div>
+                        <div className="text-sm text-gray-400 dark:text-gray-500">{d.awaiting > 0 ? "결과 대기" : "취소"}</div>
                       )}
                       {TIER_ORDER.filter((tier) => d.tiers[tier].verified > 0).map((tier) => {
                         const t = d.tiers[tier];
