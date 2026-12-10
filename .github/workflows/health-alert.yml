@@ -82,6 +82,34 @@ jobs:
               ;;
           esac
 
+      # cycle 4312 (#3269) — /api/health/pipelines 는 모드별 마지막 성공 시각 + stale 판정을
+      # 계산하지만 소비자 0 이었음 (announce 12-09/12-10 00:17 cron 미기록 54.9h stale 을 아무도
+      # 감지 못함). stale 모드 1개 이상이면 실패 → 아래 허브 dispatch 로 알림.
+      - name: Check pipeline staleness (/api/health/pipelines)
+        if: always()
+        run: |
+          set -e
+          URL="https://moneyballscore.vercel.app/api/health/pipelines"
+          BODY=$(curl -sS -A "moneyball-health-alert/1.0" --max-time 30 "$URL" || echo "")
+          STALE=$(echo "$BODY" | python3 -c "
+          import sys, json
+          try:
+              d = json.load(sys.stdin)
+          except Exception:
+              print('PARSE_ERROR'); sys.exit(0)
+          bad = [f\"{k}({v.get('hours_since')}h>{v.get('stale_threshold_hours')}h)\" for k, v in (d.get('modes') or {}).items() if v.get('status') != 'ok']
+          print(' '.join(bad))
+          ")
+          if [ "$STALE" = "PARSE_ERROR" ]; then
+            echo "::warning::/api/health/pipelines 응답 파싱 실패 — 다음 시간 재검사"
+            exit 0
+          fi
+          if [ -n "$STALE" ]; then
+            echo "::error::파이프라인 정체 — $STALE"
+            exit 1
+          fi
+          echo "::notice::pipelines all ok"
+
       - name: Dispatch failure to playbook hub
         if: failure()
         uses: ./.github/actions/compose-dispatch-payload
