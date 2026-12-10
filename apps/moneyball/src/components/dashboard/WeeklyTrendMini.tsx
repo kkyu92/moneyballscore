@@ -83,6 +83,22 @@ export function WeeklyTrendMini({ weeks }: WeeklyTrendMiniProps) {
   const currentPct =
     current && current.verified > 0 ? Math.round(current.rate * 100) : null;
 
+  // cycle 4346: 비시즌(4주 모두 결과 0) — '--% 이번 주 집계 전' + 빈 막대 대신 안내
+  if (weeks.length > 0 && weeks.every((w) => w.verified === 0)) {
+    return (
+      <div className="bg-white dark:bg-[var(--color-surface-card)] rounded-xl border border-gray-200 dark:border-[var(--color-border)] p-6 flex flex-col gap-3">
+        <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">최근 4주 성과</h3>
+        <p className="text-sm text-gray-600 dark:text-gray-300">최근 4주간 치러진 경기가 없습니다.</p>
+        <Link
+          href="/seasons"
+          className="text-xs text-brand-600 hover:text-brand-800 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 rounded-sm self-start"
+        >
+          지난 시즌 기록 보기 →
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-white dark:bg-[var(--color-surface-card)] rounded-xl border border-gray-200 dark:border-[var(--color-border)] p-6 flex flex-col gap-3">
       <div className="flex items-center justify-between">
