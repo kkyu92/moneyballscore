@@ -32,6 +32,8 @@ interface NaverGame {
   gameId: string;              // "20260418LGSS02026" — 17자리 (뒤 4자리 연도)
   gameDate: string;            // "2026-04-18"
   gameDateTime: string;        // "2026-04-18T14:00:00"
+  /** fields=all 일 때만 값 존재. 'kbo_r' 정규시즌 / 'kbo_e' 시범경기 (2026-12-10 실측). */
+  roundCode?: string | null;
   stadium: string | null;
   homeTeamCode: string;        // "SS"
   homeTeamName: string;        // "삼성"
@@ -116,6 +118,9 @@ export function parseNaverSchedule(json: NaverResponse): ScrapedGame[] {
   const out: ScrapedGame[] = [];
   for (const g of raws) {
     if (!isValidTeamCode(g.homeTeamCode) || !isValidTeamCode(g.awayTeamCode)) continue;
+    // 시범경기 제외 (cycle 4316): 3월 prefetch 가 시범경기를 games 테이블에 넣으면 DB 기반
+    // 최근폼/상대전적/순위 계산에 섞임. KBO 공식 fetchGames 는 srId=0 (정규) 만 받으므로 동일 기준.
+    if (g.roundCode === 'kbo_e') continue;
     out.push({
       date: g.gameDate,
       homeTeam: g.homeTeamCode,
