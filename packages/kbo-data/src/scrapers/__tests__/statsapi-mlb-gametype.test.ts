@@ -26,3 +26,12 @@ describe('fetchMlbSchedule status 매핑 (cycle 4334)', () => {
     expect(out[0].status).toBe('postponed');
   });
 });
+
+describe('fetchMlbSchedule 종료 상태 매핑 (cycle 4335)', () => {
+  it.each(['Final', 'Game Over', 'Completed Early', 'Completed Early: Rain'])('%s → final', async (st) => {
+    const g = { ...game(8, 'R'), status: { detailedState: st } };
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ dates: [{ games: [g] }] }))));
+    const out = await fetchMlbSchedule('2026-08-02');
+    expect(out[0].status).toBe('final');
+  });
+});

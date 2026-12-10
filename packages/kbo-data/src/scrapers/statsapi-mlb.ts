@@ -15,7 +15,15 @@ const BASE_URL = 'https://statsapi.mlb.com/api/v1';
 const MAX_RETRY = 3;
 
 function statusMap(detailedState: string): MlbGame['status'] {
-  if (detailedState === 'Final') return 'final';
+  // cycle 4335: 'Completed Early'(우천 등 조기 종료 — 정식 경기 성립) · 'Game Over' 도 종료.
+  // 기존엔 scheduled 로 떨어져 결과 미반영 (2026-08-02 BAL-PHI 4개월 '결과 대기').
+  if (
+    detailedState === 'Final' ||
+    detailedState === 'Game Over' ||
+    detailedState.startsWith('Completed Early')
+  ) {
+    return 'final';
+  }
   if (detailedState === 'In Progress') return 'in_progress';
   if (detailedState.includes('Postponed')) return 'postponed';
   // cycle 4334: 'Cancelled' 가 'scheduled' 로 떨어져 영구 '결과 대기' 로 남던 문제 — UI 는
