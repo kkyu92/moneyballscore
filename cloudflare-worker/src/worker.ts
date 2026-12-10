@@ -347,7 +347,42 @@ async function runSitemapWarmup(env: Env): Promise<void> {
   }
 }
 
+/**
+ * 오늘(KST) KBO(league_id=1) 경기가 games 테이블에 1건이라도 있는지.
+ * live-update 는 경기 있는 날만 의미 — 비시즌/휴식일 Vercel /api/live 호출(하루 42회)을
+ * Cloudflare 측 Supabase 조회 1회로 차단 (Vercel Fluid Active CPU 절감, cycle 4307).
+ * games 는 daily-pipeline prefetch 가 미리 upsert 하므로 경기일엔 항상 존재.
+ * 조회 실패 시 true (fail-open — live 갱신 누락보다 호출 1회 낭비가 낫다).
+ */
+export async function hasKboGamesOn(
+  env: Pick<Env, 'SUPABASE_URL' | 'SUPABASE_SERVICE_KEY'>,
+  dateKST: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<boolean> {
+  try {
+    const resp = await fetchImpl(
+      `${env.SUPABASE_URL}/rest/v1/games?select=id&league_id=eq.1&game_date=eq.${dateKST}&limit=1`,
+      {
+        headers: {
+          apikey: env.SUPABASE_SERVICE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+        },
+      },
+    );
+    if (!resp.ok) return true;
+    const rows = (await resp.json()) as unknown[];
+    return Array.isArray(rows) ? rows.length > 0 : true;
+  } catch {
+    return true;
+  }
+}
+
 async function runLiveUpdate(env: Env): Promise<void> {
+  const todayKST = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+  if (!(await hasKboGamesOn(env, todayKST))) {
+    console.log(`[Worker] live-update skip: no KBO games on ${todayKST}`);
+    return;
+  }
   try {
     const resp = await fetch(`${env.SITE_URL}/api/live`, {
       method: 'POST',
