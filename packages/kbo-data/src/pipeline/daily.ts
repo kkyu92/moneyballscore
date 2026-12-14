@@ -308,28 +308,43 @@ export async function runDailyPipeline(
       return finish({ date: targetDate, gamesFound: 0, predictionsGenerated: 0, gamesSkipped: 0, errors });
     }
 
-    let games: ScrapedGame[] = [];
-    try { games = await fetchGames(targetDate); }
-    catch (e) {
-      errors.push(`fetchGames: ${errMsg(e)}`);
+    let annLeagueId: number;
+    let annTeamIdMap: Record<TeamCode, number>;
+    try {
+      annLeagueId = await getKBOLeagueId(db);
+      annTeamIdMap = await getTeamIdMap(db, annLeagueId);
+    } catch (e) {
+      errors.push(`setup: ${errMsg(e)}`);
       return finish({ date: targetDate, gamesFound: 0, predictionsGenerated: 0, gamesSkipped: 0, errors });
     }
-    try {
-      await notifyAnnounce(targetDate, games, estimateNotificationTime(games));
-      await markNotificationFlag(db, targetDate, 'announce_sent', {
-        announce_sent_at: new Date().toISOString(),
-      });
-    } catch (e) {
-      errors.push(`notifyAnnounce: ${errMsg(e)}`);
+
+    // 2026-12-14: 깊은 비시즌(±14일 KBO 경기 0건)엔 KBO 공식 조회·예고 알림 skip.
+    // 아래 14일 prefetch 는 유지 — 개막 14일 전부터 games 에 경기가 들어와야 gate 가 열린다.
+    const inSeasonWindow = await hasKboGamesNear(db, annLeagueId, targetDate, 14);
+    let games: ScrapedGame[] = [];
+    if (inSeasonWindow) {
+      try { games = await fetchGames(targetDate); }
+      catch (e) {
+        errors.push(`fetchGames: ${errMsg(e)}`);
+        return finish({ date: targetDate, gamesFound: 0, predictionsGenerated: 0, gamesSkipped: 0, errors });
+      }
+      try {
+        await notifyAnnounce(targetDate, games, estimateNotificationTime(games));
+        await markNotificationFlag(db, targetDate, 'announce_sent', {
+          announce_sent_at: new Date().toISOString(),
+        });
+      } catch (e) {
+        errors.push(`notifyAnnounce: ${errMsg(e)}`);
+      }
+    } else {
+      console.log(`[Pipeline] announce skip fetch/notify — offseason (no KBO games within ${targetDate} ±14d)`);
     }
 
     // 14일치 일정 prefetch (Naver API 1회 호출) — 홈 empty-state 에서
     // "다음 경기 일정" 을 바로 찾을 수 있도록 games 테이블에 확보.
     // 실패해도 announce 전체 실패 아님 (errors 에만 기록).
     try {
-      const leagueId = await getKBOLeagueId(db);
-      const teamIdMap = await getTeamIdMap(db, leagueId);
-      const prefetched = await prefetchSchedule(db, leagueId, teamIdMap, targetDate, 14);
+      const prefetched = await prefetchSchedule(db, annLeagueId, annTeamIdMap, targetDate, 14);
       if (prefetched.error) {
         errors.push(`prefetchSchedule: ${prefetched.error}`);
       } else {
@@ -1564,7 +1579,13 @@ async function prefetchSchedule(
 
   const scheduled: ScrapedGame[] = [];
   let lastErr: string | null = null;
+  let consecutiveFailures = 0;
   for (let i = 0; i < days; i++) {
+    // 2026-12-14: 연속 2회 실패 = 소스 장애로 보고 중단 (14일 × 재시도로 실행 시간 폭주 방지)
+    if (consecutiveFailures >= 2) {
+      lastErr = `${lastErr} (연속 실패로 ${i}/${days}일에서 중단)`;
+      break;
+    }
     const d = new Date(`${startDate}T12:00:00Z`);
     d.setUTCDate(d.getUTCDate() + i);
     const dayStr = d.toISOString().slice(0, 10);
@@ -1573,8 +1594,10 @@ async function prefetchSchedule(
       // 10건 cap 은 날짜 범위 전체 기준이라 1일씩 요청해야 모든 날짜가 반영됨.
       const dayGames = await fetchNaverSchedule(dayStr, dayStr, 'all');
       scheduled.push(...dayGames);
+      consecutiveFailures = 0;
     } catch (e) {
       lastErr = errMsg(e);
+      consecutiveFailures += 1;
     }
     if (i < days - 1) {
       await new Promise((r) => setTimeout(r, BACKFILL_POLITE_DELAY_MS));

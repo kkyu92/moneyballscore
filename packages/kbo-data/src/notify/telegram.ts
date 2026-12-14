@@ -44,6 +44,8 @@ async function sendMessage(text: string, parseMode: 'HTML' | 'MarkdownV2' = 'HTM
       parse_mode: parseMode,
       disable_web_page_preview: true,
     }),
+    // 2026-12-14: 응답 없는 요청이 파이프라인 전체를 붙잡지 않도록 제한
+    signal: AbortSignal.timeout(15000),
   });
 
   if (!res.ok) {
