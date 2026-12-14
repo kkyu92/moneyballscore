@@ -48,6 +48,7 @@ import { captureFallback } from "@/lib/observability/captureFallback";
 import { ShareButtons } from "@/components/share/ShareButtons";
 import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { MlbTeamLogo } from "@/components/shared/MlbTeamLogo";
+import { OG_IMAGE_MLB } from "@/lib/og-images";
 
 // plan #24 Phase 1 MVP — KBO /matchup/[teamA]/[teamB] parity 축소판.
 // header + summary + 팀별 성과(sideStats) + 경기 기록 테이블만. elo trend 는 원래 MLB Elo
@@ -92,6 +93,7 @@ export async function generateMetadata({
       },
     },
     openGraph: {
+      images: [OG_IMAGE_MLB],
       title,
       description,
       url: `${SITE_URL}${pair.path}`,
@@ -100,6 +102,7 @@ export async function generateMetadata({
       siteName: "MoneyBall Score",
     },
     twitter: {
+      images: [OG_IMAGE_MLB.url],
       card: "summary_large_image",
       title,
       description,

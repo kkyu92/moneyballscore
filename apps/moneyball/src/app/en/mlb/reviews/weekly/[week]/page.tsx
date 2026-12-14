@@ -33,6 +33,7 @@ import { MlbHighlightCard } from "@/components/reviews/MlbHighlightCard";
 import { ConvergenceTeamStatsBadges } from "@/components/reviews/ConvergenceTeamStatsBadges";
 import { ConvergenceHomeAwayBadges } from "@/components/reviews/ConvergenceHomeAwayBadges";
 import { neutral } from "@/lib/design-tokens";
+import { OG_IMAGE_MLB_EN } from "@/lib/og-images";
 
 // mlb/reviews/weekly/[week]/page.tsx(KO) 의 EN 대응 (wave-660, cycle 2355 — 다중 cycle
 // carry-over: cycle 620 구조적 gap 최초 언급 → cycle 2338/2341 명시적 carry-over → 이번
@@ -68,6 +69,7 @@ export async function generateMetadata({
       languages: { en: url, ko: `${SITE_URL}/mlb/reviews/weekly/${week}` },
     },
     openGraph: {
+      images: [OG_IMAGE_MLB_EN],
       title,
       description,
       url,
@@ -78,6 +80,7 @@ export async function generateMetadata({
       siteName: "MoneyBall Score",
     },
     twitter: {
+      images: [OG_IMAGE_MLB_EN.url],
       card: "summary_large_image",
       title,
       description,

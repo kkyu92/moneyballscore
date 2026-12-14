@@ -31,6 +31,7 @@ import {
   type MlbTeamCode,
 } from "@moneyball/shared";
 import { computeMlbWaterfall, type MetricSlug, type MlbWaterfallInput } from "@moneyball/kbo-data";
+import { OG_IMAGE_MLB } from "@/lib/og-images";
 
 export const revalidate = 1800; // MLB_LIVE_ISR_SECONDS (Next.js 16 Turbopack: literal required)
 
@@ -96,6 +97,7 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
       languages: { 'en': `${SITE_URL}/en/mlb/games/${date}/${slug}`, 'ko': `${SITE_URL}/mlb/games/${date}/${slug}` },
     },
     openGraph: {
+      images: [OG_IMAGE_MLB],
       type: "website",
       locale: "ko_KR",
       siteName: "MoneyBall Score",
@@ -104,6 +106,7 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
       url: `${SITE_URL}/mlb/games/${date}/${slug}`,
     },
     twitter: {
+      images: [OG_IMAGE_MLB.url],
       card: "summary_large_image",
       title,
       description,

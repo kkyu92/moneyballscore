@@ -11,19 +11,6 @@ const APP = join(__dirname, '../../..');
 const read = (rel: string) => readFileSync(join(APP, rel), 'utf8');
 
 describe('wave-240: stale cycle-ref annotations removed', () => {
-  describe('opengraph-image.tsx', () => {
-    const src = read('src/app/predictions/[date]/opengraph-image.tsx');
-    it('no cycle 1021 prefix comment', () => {
-      expect(src).not.toMatch(/\/\/ cycle 1021/);
-    });
-    it('no JSX cycle 1021 comment', () => {
-      expect(src).not.toMatch(/\{\/\*.*cycle 1021.*\*\/\}/);
-    });
-    it('top pick logic preserved', () => {
-      expect(src).toMatch(/top pick = highest winner prob/);
-    });
-  });
-
   describe('debug/agent-fallback/page.tsx', () => {
     const src = read('src/app/debug/agent-fallback/page.tsx');
     it('no cycle 986 prefix comment', () => {

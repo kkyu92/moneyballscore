@@ -9,7 +9,6 @@ const TARGETS = [
   'src/app/about/page.tsx',
   'src/app/glossary/data.ts',
   'src/app/teams/[code]/recent/page.tsx',
-  'src/app/teams/[code]/recent/opengraph-image.tsx',
   'src/app/mlb/factors/page.tsx',
   'src/app/en/mlb/factors/page.tsx',
   'src/components/matchup/MatchupFactorCompare.tsx',

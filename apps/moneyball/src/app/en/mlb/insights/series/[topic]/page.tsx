@@ -9,6 +9,7 @@ import {
   parseMlbSeriesTopic,
 } from "@/app/mlb/insights/insights-data";
 import { buildArticleJsonLd, buildBreadcrumbListJsonLd } from "@/lib/seo/json-ld";
+import { OG_IMAGE_MLB_EN } from "@/lib/og-images";
 
 // /mlb/insights/series/[topic](KO) 의 EN mirror — plan #30 Phase 3, 문자열만 번역 +
 // locale="en" 전파 (mlb/insights hub/[date] EN mirror 와 동일 패턴). 데이터 조회는
@@ -49,6 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       languages: { en: pageUrl, ko: `${SITE_URL}/mlb/insights/series/${topic.slug}` },
     },
     openGraph: {
+      images: [OG_IMAGE_MLB_EN],
       title: `${title} | MoneyBall Score`,
       description,
       url: pageUrl,
@@ -56,6 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: "en_US",
     },
     twitter: {
+      images: [OG_IMAGE_MLB_EN.url],
       card: "summary_large_image",
       title: `${title} | MoneyBall Score`,
       description,

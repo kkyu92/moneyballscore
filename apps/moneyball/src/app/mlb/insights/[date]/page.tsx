@@ -7,6 +7,7 @@ import { isValidInsightsDate } from "@/lib/insights/loader";
 import { insightsStatusBadge } from "@/lib/insights/statusBadge";
 import { selectTopFactors } from "@/lib/insights/topFactors";
 import { getMlbInsightsForDate, listMlbInsightsDates } from "../insights-data";
+import { OG_IMAGE_MLB } from "@/lib/og-images";
 
 interface Props {
   params: Promise<{ date: string }>;
@@ -45,6 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       languages: { en: `${SITE_URL}/en/mlb/insights/${date}`, ko: pageUrl },
     },
     openGraph: {
+      images: [OG_IMAGE_MLB],
       title: `${date} MLB AI 인사이트 | MoneyBall Score`,
       description: `${date} MLB 경기 AI 심판 reasoning 모음`,
       url: pageUrl,
@@ -53,6 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: "ko_KR",
     },
     twitter: {
+      images: [OG_IMAGE_MLB.url],
       card: "summary_large_image",
       title: `${date} MLB AI 인사이트 | MoneyBall Score`,
       description: `${date} MLB 경기 AI 심판 reasoning 모음`,

@@ -10,6 +10,7 @@ import {
 } from "@/lib/insights/statusBadge";
 import { selectTopFactors } from "@/lib/insights/topFactors";
 import { getMlbInsightsForDate, listMlbInsightsDates } from "@/app/mlb/insights/insights-data";
+import { OG_IMAGE_MLB_EN } from "@/lib/og-images";
 
 // /mlb/insights/[date](KO) 의 EN mirror — plan #30 Phase 2, 문자열만 번역 + locale="en"
 // 전파 (mlb/insights hub EN mirror 와 동일 패턴). 데이터 조회는 insights-data.ts 공유(DRY).
@@ -51,6 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       languages: { en: pageUrl, ko: `${SITE_URL}/mlb/insights/${date}` },
     },
     openGraph: {
+      images: [OG_IMAGE_MLB_EN],
       title: `${date} MLB AI Insights | MoneyBall Score`,
       description: `Archive of AI judge agent reasoning for MLB games on ${date}.`,
       url: pageUrl,
@@ -59,6 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: "en_US",
     },
     twitter: {
+      images: [OG_IMAGE_MLB_EN.url],
       card: "summary_large_image",
       title: `${date} MLB AI Insights | MoneyBall Score`,
       description: `Archive of AI judge agent reasoning for MLB games on ${date}.`,

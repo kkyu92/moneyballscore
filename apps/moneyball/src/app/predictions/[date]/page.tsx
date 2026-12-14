@@ -16,6 +16,7 @@ import { presentJudgeReasoningWithFallback } from '@/lib/predictions/judgeReason
 import { computeAdjacentDates } from '@/lib/predictions/adjacentDates';
 import { DailyPredictionSummaryBar } from '@/components/predictions/DailyPredictionSummaryBar';
 import { detectSimplifiedMode } from '@/app/analysis/analysis-data';
+import { OG_IMAGE_KBO } from "@/lib/og-images";
 
 interface Props {
   params: Promise<{ date: string }>;
@@ -54,6 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: `${date} KBO 경기 세이버메트릭스 + AI 에이전트 토론 기반 승부예측. 팩터별 분석과 심판 에이전트의 reasoning을 경기별로 제공합니다.`,
     alternates: { canonical: url },
     openGraph: {
+      images: [OG_IMAGE_KBO],
       title: `${date} KBO 승부예측`,
       description: `${date} KBO 경기 AI 승부예측과 팩터 분석`,
       url,
@@ -64,6 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: "MoneyBall Score",
     },
     twitter: {
+      images: [OG_IMAGE_KBO.url],
       card: "summary_large_image",
       title: `${date} KBO 승부예측`,
       description: `${date} KBO 경기 AI 승부예측과 팩터 분석`,

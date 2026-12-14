@@ -11,22 +11,15 @@ const OG_FILES = [
   "opengraph-image.tsx",
   "guide/opengraph-image.tsx",
   "insights/opengraph-image.tsx",
-  "insights/series/[topic]/opengraph-image.tsx",
-  "analysis/game/[id]/opengraph-image.tsx",
   "changelog/opengraph-image.tsx",
   "methodology/opengraph-image.tsx",
   "leaderboard/opengraph-image.tsx",
   "accuracy/opengraph-image.tsx",
   "lotto/methodology/opengraph-image.tsx",
-  "seasons/[year]/opengraph-image.tsx",
-  "teams/[code]/opengraph-image.tsx",
-  "teams/[code]/recent/opengraph-image.tsx",
   "glossary/opengraph-image.tsx",
   "v2-preview/opengraph-image.tsx",
   "predictions/opengraph-image.tsx",
   "predictions/twitter-image.tsx",
-  "predictions/[date]/opengraph-image.tsx",
-  "reviews/weekly/[week]/opengraph-image.tsx",
 ];
 
 describe("silent drift family wave 141 — brand gradient hex → BRAND_GRADIENT_KBO_135 registry", () => {

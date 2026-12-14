@@ -12,6 +12,7 @@ import {
   listInsightsDates,
 } from "@/lib/insights/loader";
 import { insightsStatusBadge } from "@/lib/insights/statusBadge";
+import { OG_IMAGE_KBO } from "@/lib/og-images";
 
 interface Props {
   params: Promise<{ date: string }>;
@@ -47,6 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: `${date} KBO 경기 AI 심판 에이전트 reasoning 모음. 정량 모델 + 양팀 에이전트 토론 종합 분석.`,
     alternates: { canonical: pageUrl },
     openGraph: {
+      images: [OG_IMAGE_KBO],
       title: `${date} AI 인사이트 | MoneyBall Score`,
       description: `${date} KBO 경기 AI 심판 reasoning 모음`,
       url: pageUrl,
@@ -55,6 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: "ko_KR",
     },
     twitter: {
+      images: [OG_IMAGE_KBO.url],
       card: "summary_large_image",
       title: `${date} AI 인사이트 | MoneyBall Score`,
       description: `${date} KBO 경기 AI 심판 reasoning 모음`,
