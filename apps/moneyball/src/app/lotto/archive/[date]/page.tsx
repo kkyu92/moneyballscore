@@ -5,6 +5,7 @@ import { LOTTO_PICK_COUNT, LOTTO_RULE_COUNT, SITE_URL } from "@moneyball/shared"
 import { listArchiveDates, readArchiveVariants } from "@/lib/lotto/archive";
 import { parseLottoPicksMd, ballColor, type LottoSet } from "@/lib/lotto/picks-loader";
 import { Breadcrumb } from "@/components/shared/Breadcrumb";
+import { CompactSetList } from "../../CompactSetList";
 
 interface Props {
   params: Promise<{ date: string }>;
@@ -166,10 +167,8 @@ export default async function LottoArchiveDatePage({ params }: Props) {
             <summary className="cursor-pointer px-4 py-3 font-medium text-sm select-none hover:bg-gray-50 dark:hover:bg-gray-800/50 rounded-xl">
               나머지 {rest.length}개 조합 보기 (클릭해서 열기)
             </summary>
-            <div className="px-4 pb-4 divide-y divide-gray-100 dark:divide-gray-800">
-              {rest.map((set) => (
-                <SetCard key={set.idx} set={set} rank={`#${set.idx}`} />
-              ))}
+            <div className="px-4 pb-4 pt-2">
+              <CompactSetList sets={rest} />
             </div>
           </details>
         </section>

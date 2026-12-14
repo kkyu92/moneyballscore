@@ -1,18 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import type { LottoSet } from "@/lib/lotto/picks-loader";
 
 type Separator = "comma" | "space";
 
-export function CopyAllButton({ sets, className }: { sets: LottoSet[]; className?: string }) {
+// 2026-12-14: 클라이언트로 넘기는 값을 LottoSet 전체 → 번호 배열만으로 축소
+// (RSC payload 크기 절감 — CompactSetList 주석 참조).
+export function CopyAllButton({ sets, className }: { sets: number[][]; className?: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
   const [sep, setSep] = useState<Separator>("comma");
 
   async function handleCopy() {
     const joiner = sep === "comma" ? "," : " ";
     const text = sets
-      .map((s) => s.numbers.map((n: number) => n.toString().padStart(2, "0")).join(joiner))
+      .map((numbers) => numbers.map((n: number) => n.toString().padStart(2, "0")).join(joiner))
       .join("\n");
     try {
       if (navigator.clipboard?.writeText) {
