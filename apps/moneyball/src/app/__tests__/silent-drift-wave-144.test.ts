@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   MLB_GRADIENT_ANALYSIS_135,
-  MLB_GRADIENT_GAMES_INDIGO_135,
   MLB_GRADIENT_MATCHUP_135,
   MLB_GRADIENT_NAVY_135,
   MLB_GRADIENT_PLAYERS_GREEN_135,
