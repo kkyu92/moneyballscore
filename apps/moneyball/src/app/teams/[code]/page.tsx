@@ -31,6 +31,7 @@ import { TeamConvergencePickRecord } from "@/components/teams/TeamConvergencePic
 import { EmptyState } from "@/components/shared/EmptyState";
 import { RelatedLinks, type RelatedLink } from "@/components/shared/RelatedLinks";
 import { captureFallback } from "@/lib/observability/captureFallback";
+import { OG_IMAGE_KBO } from "@/lib/og-images";
 
 export const revalidate = 1800; // TEAMS_ISR_SECONDS (Next.js 16 Turbopack: literal required)
 
@@ -86,6 +87,7 @@ export async function generateMetadata({
     description,
     alternates: { canonical: `${SITE_URL}/teams/${code}` },
     openGraph: {
+      images: [OG_IMAGE_KBO],
       title,
       description,
       url: `${SITE_URL}/teams/${code}`,
@@ -94,6 +96,7 @@ export async function generateMetadata({
       siteName: "MoneyBall Score",
     },
     twitter: {
+      images: [OG_IMAGE_KBO.url],
       card: "summary_large_image",
       title,
       description,

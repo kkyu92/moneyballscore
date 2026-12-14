@@ -65,13 +65,10 @@ const GRADIENTS_AND_FILES: Array<{
     const_name: "MLB_GRADIENT_TEAM_SKY_135",
     value: MLB_GRADIENT_TEAM_SKY_135,
     files: [
-      "mlb/games/[date]/opengraph-image.tsx",
       "mlb/team/opengraph-image.tsx",
       "mlb/team/twitter-image.tsx",
       "en/mlb/team/opengraph-image.tsx",
       "en/mlb/team/twitter-image.tsx",
-      "en/mlb/team/[code]/opengraph-image.tsx",
-      "en/mlb/games/[date]/opengraph-image.tsx",
     ],
   },
   {
@@ -80,18 +77,8 @@ const GRADIENTS_AND_FILES: Array<{
     files: [
       "mlb/players/opengraph-image.tsx",
       "mlb/players/twitter-image.tsx",
-      "mlb/players/[id]/opengraph-image.tsx",
       "en/mlb/players/opengraph-image.tsx",
       "en/mlb/players/twitter-image.tsx",
-      "en/mlb/players/[id]/opengraph-image.tsx",
-    ],
-  },
-  {
-    const_name: "MLB_GRADIENT_GAMES_INDIGO_135",
-    value: MLB_GRADIENT_GAMES_INDIGO_135,
-    files: [
-      "mlb/games/[date]/[slug]/opengraph-image.tsx",
-      "en/mlb/games/[date]/[slug]/opengraph-image.tsx",
     ],
   },
   {
@@ -111,8 +98,6 @@ const GRADIENTS_AND_FILES: Array<{
       "mlb/matchup/twitter-image.tsx",
       "en/mlb/matchup/opengraph-image.tsx",
       "en/mlb/matchup/twitter-image.tsx",
-      "mlb/matchup/[teamA]/[teamB]/opengraph-image.tsx",
-      "en/mlb/matchup/[teamA]/[teamB]/opengraph-image.tsx",
     ],
   },
   {

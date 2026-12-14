@@ -32,6 +32,7 @@ import { ConvergenceTeamStatsBadges } from "@/components/reviews/ConvergenceTeam
 import { ConvergenceHomeAwayBadges } from "@/components/reviews/ConvergenceHomeAwayBadges";
 import { ConvergenceDayOfWeekBadges } from "@/components/reviews/ConvergenceDayOfWeekBadges";
 import { neutral } from "@/lib/design-tokens";
+import { OG_IMAGE_MLB } from "@/lib/og-images";
 
 // reviews/monthly/[month]/page.tsx(KBO) 의 MLB 대응 (plan #26 Phase 2) — buildMlbMonthlyReview
 // (Phase 1a/1b 데이터 레이어 재사용) 를 소비.
@@ -66,6 +67,7 @@ export async function generateMetadata({
     description,
     alternates: { canonical: url },
     openGraph: {
+      images: [OG_IMAGE_MLB],
       title,
       description,
       url,
@@ -76,6 +78,7 @@ export async function generateMetadata({
       siteName: "MoneyBall Score",
     },
     twitter: {
+      images: [OG_IMAGE_MLB.url],
       card: "summary_large_image",
       title,
       description,

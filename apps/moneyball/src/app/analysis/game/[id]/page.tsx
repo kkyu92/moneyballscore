@@ -49,6 +49,7 @@ import type { FactorRawDetails } from '@/lib/analysis/factor-explanations';
 import { presentJudgeReasoningWithFallback } from '@/lib/predictions/judgeReasoning';
 import { GameAnalysisProse } from '@/components/analysis/GameAnalysisProse';
 import { FACTOR_LABELS_SHORT, FACTOR_GLOSSARY_ANCHORS } from '@/lib/predictions/factorLabels';
+import { OG_IMAGE_KBO } from "@/lib/og-images";
 
 export const revalidate = 600; // ANALYSIS_GAME_ISR_SECONDS (Next.js 16 Turbopack: literal required)
 
@@ -161,6 +162,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     openGraph: {
+      images: [OG_IMAGE_KBO],
       title,
       description,
       url: `${SITE_URL}/analysis/game/${gameId}`,
@@ -169,6 +171,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       siteName: 'MoneyBall Score',
     },
     twitter: {
+      images: [OG_IMAGE_KBO.url],
       card: 'summary_large_image',
       title,
       description,

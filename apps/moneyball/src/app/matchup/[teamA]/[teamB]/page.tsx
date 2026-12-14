@@ -47,6 +47,7 @@ import { MatchupGamesCloseFilter } from "@/components/matchup/MatchupGamesCloseF
 import { MatchupConvergencePickRecord } from "@/components/matchup/MatchupConvergencePickRecord";
 import { MatchupSeasonHeadToHead } from "@/components/matchup/MatchupSeasonHeadToHead";
 import { captureFallback } from "@/lib/observability/captureFallback";
+import { OG_IMAGE_KBO } from "@/lib/og-images";
 
 export const revalidate = 3600; // MATCHUP_ISR_SECONDS (Next.js 16 Turbopack: literal required)
 
@@ -76,6 +77,7 @@ export async function generateMetadata({
     description,
     alternates: { canonical: `${SITE_URL}${pair.path}` },
     openGraph: {
+      images: [OG_IMAGE_KBO],
       title,
       description,
       url: `${SITE_URL}${pair.path}`,
@@ -84,6 +86,7 @@ export async function generateMetadata({
       siteName: "MoneyBall Score",
     },
     twitter: {
+      images: [OG_IMAGE_KBO.url],
       card: "summary_large_image",
       title,
       description,

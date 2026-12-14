@@ -30,6 +30,7 @@ import { MlbTeamConvergencePickRecord } from "@/components/teams/MlbTeamConverge
 import { MlbTeamLogo } from "@/components/shared/MlbTeamLogo";
 import { captureFallback } from "@/lib/observability/captureFallback";
 import { TeamRecentGamesFilter } from "@/components/teams/TeamRecentGamesFilter";
+import { OG_IMAGE_MLB } from "@/lib/og-images";
 
 export const revalidate = 1800; // MLB_LIVE_ISR_SECONDS (Next.js 16 Turbopack: literal required)
 
@@ -95,6 +96,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       },
     },
     openGraph: {
+      images: [OG_IMAGE_MLB],
       title,
       description,
       url: `${SITE_URL}/mlb/team/${code}`,
@@ -103,6 +105,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       siteName: "MoneyBall Score",
     },
     twitter: {
+      images: [OG_IMAGE_MLB.url],
       card: "summary_large_image",
       title,
       description,

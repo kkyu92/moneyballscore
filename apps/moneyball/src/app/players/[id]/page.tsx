@@ -8,6 +8,7 @@ import { PitcherFipTrend } from "@/components/players/PitcherFipTrend";
 import { RelatedLinks, type RelatedLink } from "@/components/shared/RelatedLinks";
 import { pairsForTeam } from "@/lib/matchup/canonicalPair";
 import {shortTeamName, SITE_URL, SMALL_SAMPLE_N } from '@moneyball/shared';
+import { OG_IMAGE_KBO } from "@/lib/og-images";
 
 export const revalidate = 1800; // PLAYERS_ISR_SECONDS (Next.js 16 Turbopack: literal required)
 
@@ -55,6 +56,7 @@ export async function generateMetadata({
     description,
     alternates: { canonical: `${SITE_URL}/players/${playerId}` },
     openGraph: {
+      images: [OG_IMAGE_KBO],
       title,
       description,
       url: `${SITE_URL}/players/${playerId}`,
@@ -63,6 +65,7 @@ export async function generateMetadata({
       siteName: "MoneyBall Score",
     },
     twitter: {
+      images: [OG_IMAGE_KBO.url],
       card: "summary_large_image",
       title,
       description,

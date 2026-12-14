@@ -13,6 +13,7 @@ import {
   buildArticleJsonLd,
   buildBreadcrumbListJsonLd,
 } from "@/lib/seo/json-ld";
+import { OG_IMAGE_KBO } from "@/lib/og-images";
 
 interface Props {
   params: Promise<{ topic: string }>;
@@ -45,6 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: { canonical: pageUrl },
     openGraph: {
+      images: [OG_IMAGE_KBO],
       title: `${title} | MoneyBall Score`,
       description,
       url: pageUrl,
@@ -52,6 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: "ko_KR",
     },
     twitter: {
+      images: [OG_IMAGE_KBO.url],
       card: "summary_large_image",
       title: `${title} | MoneyBall Score`,
       description,

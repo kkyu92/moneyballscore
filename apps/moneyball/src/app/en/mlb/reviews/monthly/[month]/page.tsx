@@ -32,6 +32,7 @@ import { ConvergenceTeamStatsBadges } from "@/components/reviews/ConvergenceTeam
 import { ConvergenceHomeAwayBadges } from "@/components/reviews/ConvergenceHomeAwayBadges";
 import { ConvergenceDayOfWeekBadges } from "@/components/reviews/ConvergenceDayOfWeekBadges";
 import { neutral } from "@/lib/design-tokens";
+import { OG_IMAGE_MLB_EN } from "@/lib/og-images";
 
 // mlb/reviews/monthly/[month]/page.tsx(KO) 의 EN 대응 (cycle 2356 — 다중 cycle carry-over:
 // cycle 620 최초 언급 → cycle 2338/2341/2342/2355 명시적 carry-over → weekly EN 미러
@@ -67,6 +68,7 @@ export async function generateMetadata({
       languages: { en: url, ko: `${SITE_URL}/mlb/reviews/monthly/${month}` },
     },
     openGraph: {
+      images: [OG_IMAGE_MLB_EN],
       title,
       description,
       url,
@@ -77,6 +79,7 @@ export async function generateMetadata({
       siteName: "MoneyBall Score",
     },
     twitter: {
+      images: [OG_IMAGE_MLB_EN.url],
       card: "summary_large_image",
       title,
       description,

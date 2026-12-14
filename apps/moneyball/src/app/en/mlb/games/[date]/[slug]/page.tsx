@@ -30,6 +30,7 @@ import {
   COMPOSITE_DUEL_FACTOR_LABEL_LIMIT,
   type MlbTeamCode,
 } from "@moneyball/shared";
+import { OG_IMAGE_MLB_EN } from "@/lib/og-images";
 
 // KO page.tsx FACTOR_LABELS_SHORT(한글)의 EN 대응 — computeMlbCompositeDuel 이 다루는
 // 6팩터(lineup_woba/bullpen_fip/sp_fip/sp_xfip/war/park_factor)만 필요. shortLabel 은
@@ -92,6 +93,7 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
       languages: { en: `${SITE_URL}/en/mlb/games/${date}/${slug}`, ko: `${SITE_URL}/mlb/games/${date}/${slug}` },
     },
     openGraph: {
+      images: [OG_IMAGE_MLB_EN],
       type: "website",
       locale: "en_US",
       siteName: "MoneyBall Score",
@@ -100,6 +102,7 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
       url: `${SITE_URL}/en/mlb/games/${date}/${slug}`,
     },
     twitter: {
+      images: [OG_IMAGE_MLB_EN.url],
       card: "summary_large_image",
       title,
       description,

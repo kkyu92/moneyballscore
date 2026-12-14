@@ -33,6 +33,7 @@ import { MlbHighlightCard } from "@/components/reviews/MlbHighlightCard";
 import { ConvergenceTeamStatsBadges } from "@/components/reviews/ConvergenceTeamStatsBadges";
 import { ConvergenceHomeAwayBadges } from "@/components/reviews/ConvergenceHomeAwayBadges";
 import { neutral } from "@/lib/design-tokens";
+import { OG_IMAGE_MLB } from "@/lib/og-images";
 
 // reviews/weekly/[week]/page.tsx(KBO) 의 MLB 대응 (plan #26 Phase 1b) — buildMlbWeeklyReview
 // (Phase 1a, cycle 2229) 를 소비. KBO 버전과의 구조적 차이는 두 곳:
@@ -69,6 +70,7 @@ export async function generateMetadata({
     description,
     alternates: { canonical: url },
     openGraph: {
+      images: [OG_IMAGE_MLB],
       title,
       description,
       url,
@@ -79,6 +81,7 @@ export async function generateMetadata({
       siteName: "MoneyBall Score",
     },
     twitter: {
+      images: [OG_IMAGE_MLB.url],
       card: "summary_large_image",
       title,
       description,

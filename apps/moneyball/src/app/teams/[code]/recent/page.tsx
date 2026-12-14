@@ -19,6 +19,7 @@ import { Breadcrumb } from '@/components/shared/Breadcrumb';
 import { TeamLogo } from '@/components/shared/TeamLogo';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { RelatedLinks, type RelatedLink } from '@/components/shared/RelatedLinks';
+import { OG_IMAGE_KBO } from "@/lib/og-images";
 
 // /teams/[code]/recent — 팀별 최근 N final game + 우리 모델 예측 + 적중/실패.
 // PRODUCTION_COHORT_RULES filter (shadow row 제외, legacy credit-fail 프로덕션 row 포함). status='final' 만 표시.
@@ -166,6 +167,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description,
     alternates: { canonical: `${SITE_URL}/teams/${code}/recent` },
     openGraph: {
+      images: [OG_IMAGE_KBO],
       title,
       description,
       url: `${SITE_URL}/teams/${code}/recent`,
@@ -174,6 +176,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       siteName: 'MoneyBall Score',
     },
     twitter: {
+      images: [OG_IMAGE_KBO.url],
       card: 'summary',
       title,
       description,

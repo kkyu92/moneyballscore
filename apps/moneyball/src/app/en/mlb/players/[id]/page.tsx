@@ -12,6 +12,7 @@ import { MLB_FACTOR_COUNTS } from "@moneyball/kbo-data";
 import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { MlbTeamLogo } from "@/components/shared/MlbTeamLogo";
 import { RelatedLinks, type RelatedLink } from "@/components/shared/RelatedLinks";
+import { OG_IMAGE_MLB_EN } from "@/lib/og-images";
 
 export const revalidate = 21600; // MLB_ISR_SECONDS (Next.js 16 Turbopack: literal required)
 
@@ -101,6 +102,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       },
     },
     openGraph: {
+      images: [OG_IMAGE_MLB_EN],
       title,
       description,
       url: `${SITE_URL}/en/mlb/players/${id}`,
@@ -109,6 +111,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       siteName: "MoneyBall Score",
     },
     twitter: {
+      images: [OG_IMAGE_MLB_EN.url],
       card: "summary_large_image",
       title,
       description,
