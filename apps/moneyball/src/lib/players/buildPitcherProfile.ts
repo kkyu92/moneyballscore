@@ -135,14 +135,17 @@ export async function buildPitcherProfile(
 
   // assertSelectOk — predictions select error 시 fail-loud (기존엔 silent
   // 빈 등판 → "등판 기록 없음" 위장).
-  // cycle 4356: 리그 전체 집계 — 2027 시즌 1000행 상한 초과 대비 페이지 조회
+  // cycle 4356: 1000행 상한 초과 대비 페이지 조회.
+  // 2026-12-14: 리그 전체 예측을 읽고 JS 에서 거르던 방식을 DB 필터로 변경 —
+  // 투수 1명당 렌더에서 읽는 행 수를 전체(498) → 해당 투수 등판(수십)으로 축소.
+  // games!inner + referencedTable or 로 선발투수 일치 행만 반환 (아래 JS 필터는 방어용 유지).
   const predsResult = (await selectAllPages((from, to) => supabase
     .from("predictions")
     .select(
       `
         home_sp_fip, away_sp_fip, home_sp_xfip, away_sp_xfip,
         is_correct, predicted_winner,
-        game:games!predictions_game_id_fkey(
+        game:games!predictions_game_id_fkey!inner(
           id, game_date, status, home_score, away_score,
           home_sp_id, away_sp_id, home_team_id, away_team_id,
           home_team:teams!games_home_team_id_fkey(code),
@@ -152,6 +155,9 @@ export async function buildPitcherProfile(
     )
     .eq("prediction_type", "pre_game")
     .in("scoring_rule", PRODUCTION_COHORT_RULES as readonly string[])
+    .or(`home_sp_id.eq.${playerId},away_sp_id.eq.${playerId}`, {
+      referencedTable: "game",
+    })
     .order("id", { ascending: true })
     .range(from, to))) as unknown as SelectResult<AppearanceRow[]>;
 
