@@ -20,6 +20,7 @@ import { ConvergenceHomeAwayBadges } from "@/components/reviews/ConvergenceHomeA
 import { ConvergenceDayOfWeekBadges } from "@/components/reviews/ConvergenceDayOfWeekBadges";
 import { ConvergenceTeamStatsBadges } from "@/components/reviews/ConvergenceTeamStatsBadges";
 import { ConvergenceStreakBadges } from "@/components/reviews/ConvergenceStreakBadges";
+import { OG_IMAGE_KBO } from "@/lib/og-images";
 
 // 시즌 집계는 하루 단위로 변하므로 1시간 주기 (cycle 4309: 10분→60분, 봇 재렌더 CPU 절감).
 // Next.js ISR 은 path별 다른 revalidate 를 동적으로 주지 못해 10분 (진행 시즌 기준)
@@ -51,13 +52,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description,
     alternates: { canonical: `${SITE_URL}/seasons/${y}` },
     openGraph: {
+      images: [OG_IMAGE_KBO],
       title, description,
       url: `${SITE_URL}/seasons/${y}`,
       type: "article",
       locale: "ko_KR",
       siteName: "MoneyBall Score",
     },
-    twitter: { card: "summary", title, description },
+    twitter: {
+      images: [OG_IMAGE_KBO.url], card: "summary", title, description },
   };
 }
 

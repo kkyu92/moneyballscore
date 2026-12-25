@@ -49,6 +49,7 @@ import { captureFallback } from "@/lib/observability/captureFallback";
 import { ShareButtons } from "@/components/share/ShareButtons";
 import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { MlbTeamLogo } from "@/components/shared/MlbTeamLogo";
+import { OG_IMAGE_MLB_EN } from "@/lib/og-images";
 
 // EN mirror of /mlb/matchup/[teamA]/[teamB] — plan #24 Phase 1 MVP + Phase 2a factor compare.
 export const revalidate = 3600; // MATCHUP_ISR_SECONDS (Next.js 16 Turbopack: literal required)
@@ -146,6 +147,7 @@ export async function generateMetadata({
       },
     },
     openGraph: {
+      images: [OG_IMAGE_MLB_EN],
       title,
       description,
       url: `${SITE_URL}/en${pair.path}`,
@@ -154,6 +156,7 @@ export async function generateMetadata({
       siteName: "MoneyBall Score",
     },
     twitter: {
+      images: [OG_IMAGE_MLB_EN.url],
       card: "summary_large_image",
       title,
       description,

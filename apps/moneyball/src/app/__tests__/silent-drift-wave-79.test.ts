@@ -11,16 +11,6 @@ describe('silent drift wave 79 — methodology glossary count + seasons OG team 
     expect(src).toMatch(/GLOSSARY_TERM_COUNT/);
   });
 
-  it('seasons opengraph-image: no hardcoded "10 Teams" literal — uses KBO_TEAM_COUNT registry', () => {
-    const src = readFileSync(
-      join(ROOT, 'src/app/seasons/[year]/opengraph-image.tsx'),
-      'utf8',
-    );
-    expect(src).not.toMatch(/>10 Teams\b/);
-    expect(src).not.toMatch(/"10 Teams /);
-    expect(src).not.toMatch(/'10 Teams /);
-    expect(src).toMatch(/KBO_TEAM_COUNT/);
-  });
 
   it('glossary data module: exports GLOSSARY_TERM_COUNT as derived constant', () => {
     const src = readFileSync(join(ROOT, 'src/app/glossary/data.ts'), 'utf8');

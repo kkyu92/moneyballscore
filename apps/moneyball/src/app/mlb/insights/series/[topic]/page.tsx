@@ -9,6 +9,7 @@ import {
   parseMlbSeriesTopic,
 } from "@/app/mlb/insights/insights-data";
 import { buildArticleJsonLd, buildBreadcrumbListJsonLd } from "@/lib/seo/json-ld";
+import { OG_IMAGE_MLB } from "@/lib/og-images";
 
 // /insights/series/[topic](KBO) 의 MLB 이식 — plan #30 Phase 3. generateStaticParams
 // 없음(mlb/matchup/[teamA]/[teamB] 선례 재사용, 435쌍 전체 사전렌더 빌드비용 회피) — on-demand
@@ -49,6 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       languages: { en: `${SITE_URL}/en/mlb/insights/series/${topic.slug}`, ko: pageUrl },
     },
     openGraph: {
+      images: [OG_IMAGE_MLB],
       title: `${title} | MoneyBall Score`,
       description,
       url: pageUrl,
@@ -56,6 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: "ko_KR",
     },
     twitter: {
+      images: [OG_IMAGE_MLB.url],
       card: "summary_large_image",
       title: `${title} | MoneyBall Score`,
       description,

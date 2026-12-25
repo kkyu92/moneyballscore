@@ -3,7 +3,6 @@ import {
   listSeriesTopics,
   parseSeriesTopic,
 } from "@/lib/insights/series";
-import { _verifyTeamCodeMapping } from "@/app/insights/series/[topic]/opengraph-image";
 
 /**
  * sitemap.ts 안 listSeriesTopics 통합 검증 — 실제 sitemap() 호출은
@@ -35,11 +34,6 @@ describe("W-SEO routing — sitemap + OG", () => {
       expect(parsed!.team1).toBe(t.team1);
       expect(parsed!.team2).toBe(t.team2);
     }
-  });
-
-  it("OG image — KBO 10팀 모두 TEAM_EN 매핑 박제 (build-time invariant)", () => {
-    // 누락 시 generateStaticParams 가 slug 생성하지만 OG image 가 fallback 영문 X
-    expect(_verifyTeamCodeMapping()).toBe(true);
   });
 
   it("series route 200 조건 — generateStaticParams output 이 모두 parseSeriesTopic PASS", () => {

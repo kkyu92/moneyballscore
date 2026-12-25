@@ -6,8 +6,6 @@ const ROOT = join(__dirname, '../../../..');
 
 const TARGETS = [
   'src/components/layout/Footer.tsx',
-  'src/app/mlb/team/[code]/opengraph-image.tsx',
-  'src/app/en/mlb/team/[code]/opengraph-image.tsx',
   'src/app/mlb/games/[date]/[slug]/page.tsx',
   'src/app/en/mlb/games/[date]/[slug]/page.tsx',
 ];

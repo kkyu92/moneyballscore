@@ -40,7 +40,8 @@ describe('ISR static guard (402 Fluid Active CPU 재발 차단)', () => {
   });
 
   it('대상 파일이 존재한다', () => {
-    expect(targets.length).toBeGreaterThan(50);
+    // 2026-12-14: 동적 세그먼트 OG/트위터 이미지 60개 제거(public/og 정적 이미지로 대체) → page.tsx 위주
+    expect(targets.length).toBeGreaterThan(25);
   });
 
   for (const p of targets) {

@@ -18,6 +18,7 @@ import { ConvergenceTeamStatsBadges } from "@/components/reviews/ConvergenceTeam
 import { ConvergenceHomeAwayBadges } from "@/components/reviews/ConvergenceHomeAwayBadges";
 import { ConvergenceDayOfWeekBadges } from "@/components/reviews/ConvergenceDayOfWeekBadges";
 import { neutral } from "@/lib/design-tokens";
+import { OG_IMAGE_KBO } from "@/lib/og-images";
 
 export const revalidate = 3600; // REVIEWS_MONTHLY_ISR_SECONDS (Next.js 16 Turbopack: literal required)
 
@@ -46,6 +47,7 @@ export async function generateMetadata({
     description,
     alternates: { canonical: url },
     openGraph: {
+      images: [OG_IMAGE_KBO],
       title,
       description,
       url,
@@ -56,6 +58,7 @@ export async function generateMetadata({
       siteName: "MoneyBall Score",
     },
     twitter: {
+      images: [OG_IMAGE_KBO.url],
       card: "summary_large_image",
       title,
       description,

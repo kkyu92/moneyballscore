@@ -5,7 +5,6 @@ import { join } from 'node:path';
 const ROOT = join(__dirname, '../../..');
 
 const TARGET_FILES = [
-  'src/app/insights/series/[topic]/opengraph-image.tsx',
   'src/app/methodology/opengraph-image.tsx',
   'src/app/opengraph-image.tsx',
 ] as const;

@@ -5,6 +5,7 @@ import { LOTTO_PICK_COUNT, LOTTO_RULE_COUNT, SITE_URL } from "@moneyball/shared"
 import { listArchiveDates, readArchiveVariants } from "@/lib/lotto/archive";
 import { parseLottoPicksMd, ballColor, type LottoSet } from "@/lib/lotto/picks-loader";
 import { Breadcrumb } from "@/components/shared/Breadcrumb";
+import { OG_IMAGE_LOTTO } from "@/lib/og-images";
 
 interface Props {
   params: Promise<{ date: string }>;
@@ -29,6 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: `${SITE_URL}/lotto/archive/${date}` },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
     openGraph: {
+      images: [OG_IMAGE_LOTTO],
       title,
       description,
       url: `${SITE_URL}/lotto/archive/${date}`,
@@ -37,6 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: "MoneyBall Score",
     },
     twitter: {
+      images: [OG_IMAGE_LOTTO.url],
       card: "summary_large_image",
       title,
       description,
