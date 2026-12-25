@@ -405,6 +405,39 @@ describe('runDailyPipeline — mode 분기 + finish() 보장', () => {
       expect(runLog).toBeDefined();
     });
 
+    it('Naver prefetch 연속 2회 실패 → 14일 전부 시도하지 않고 중단 (2026-12-14 실행 시간 폭주 방지)', async () => {
+      const tables = baseTables();
+      const mock = createMockSupabase(tables);
+      vi.mocked(createClient).mockReturnValue(mock as never);
+
+      vi.mocked(fetchGames).mockResolvedValue([makeGame()]);
+      vi.mocked(fetchNaverSchedule).mockRejectedValue(new Error('timeout'));
+
+      const { runDailyPipeline } = await loadPipeline();
+      const result = await runDailyPipeline('2026-04-22', 'announce', 'cron');
+
+      expect(vi.mocked(fetchNaverSchedule)).toHaveBeenCalledTimes(2);
+      expect(result.errors.some((e) => e.includes('연속 실패로 2/14일에서 중단'))).toBe(true);
+    });
+
+    it('깊은 비시즌(±14일 KBO 경기 0건) → KBO 공식 조회·예고 알림 skip, 14일 prefetch 는 유지 (2026-12-14)', async () => {
+      const tables = baseTables();
+      tables.games = { ...tables.games, selectData: [] };
+      const mock = createMockSupabase(tables);
+      vi.mocked(createClient).mockReturnValue(mock as never);
+
+      vi.mocked(fetchNaverSchedule).mockResolvedValue([]);
+
+      const { runDailyPipeline } = await loadPipeline();
+      const result = await runDailyPipeline('2026-12-14', 'announce', 'cron');
+
+      expect(vi.mocked(fetchGames)).not.toHaveBeenCalled();
+      expect(vi.mocked(notifyAnnounce)).not.toHaveBeenCalled();
+      expect(vi.mocked(fetchNaverSchedule)).toHaveBeenCalledTimes(14);
+      expect(result.gamesFound).toBe(0);
+      expect(result.errors).toEqual([]);
+    });
+
     it('fetchGames 실패 → errors 채우고 finish() 로 pipeline_runs 로그', async () => {
       const tables = baseTables();
       const mock = createMockSupabase(tables);
