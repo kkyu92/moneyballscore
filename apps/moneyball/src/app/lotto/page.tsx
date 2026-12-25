@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { getLatestLottoPicks, getLatestLottoResult, ballColor, type LottoSet, type LottoResult } from "@/lib/lotto/picks-loader";
 import { LOTTO_TOP_PICK_COUNT, LOTTO_PICK_COUNT, LOTTO_RULE_COUNT, SITE_URL } from "@moneyball/shared";
 import { CopyAllButton } from "./CopyAllButton";
+import { CompactSetList } from "./CompactSetList";
 
 export const dynamic = "force-static";
 export const revalidate = 3600; // LOTTO_ISR_SECONDS (Next.js 16 Turbopack: literal required)
@@ -331,18 +332,14 @@ export default function LottoHubPage() {
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h2 className="text-lg font-bold">전체 {totalCount}조합</h2>
-          <CopyAllButton sets={picks.sets} />
+          <CopyAllButton sets={picks.sets.map((s) => s.numbers)} />
         </div>
         <details className="rounded-xl border border-gray-200 dark:border-[var(--color-border)]">
           <summary className="cursor-pointer px-4 py-3 font-medium text-sm select-none hover:bg-gray-50 dark:hover:bg-gray-800/50 rounded-xl">
             전체 {totalCount}조합 보기 (클릭해서 열기)
           </summary>
-          <div className="px-4 pb-4 pt-2 space-y-2">
-            {rest.map((set) => (
-              <div key={set.idx} className="py-1.5 border-b border-gray-100 dark:border-[var(--color-border)] last:border-0">
-                <SetRow set={set} rank={`#${set.idx}`} />
-              </div>
-            ))}
+          <div className="px-4 pb-4 pt-2">
+            <CompactSetList sets={rest} />
           </div>
         </details>
       </section>
