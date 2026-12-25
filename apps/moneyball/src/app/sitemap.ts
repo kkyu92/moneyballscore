@@ -419,6 +419,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const mlbGames = (mlbScheduleAll ?? []).filter((g) => predictedIds.has(g.external_game_id));
 
       const seenMlbDates = new Set<string>();
+      const seenMlbDetails = new Set<string>();
       for (const g of mlbGames ?? []) {
         const homeCode = normalizeMlbTeamCode(g.home_team_code);
         const awayCode = normalizeMlbTeamCode(g.away_team_code);
@@ -433,6 +434,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         }
 
         const slug = `${homeCode}-vs-${awayCode}`;
+        // 더블헤더는 같은 날·같은 대진이라 slug 가 겹친다 → 같은 URL 중복 등록 방지 (2026-12-14, 18쌍 확인)
+        const detailKey = `${g.game_date}/${slug}`;
+        if (seenMlbDetails.has(detailKey)) continue;
+        seenMlbDetails.add(detailKey);
         mlbGameDetailRoutes.push({ url: `${SITE_URL}/mlb/games/${g.game_date}/${slug}`, lastModified: lastMod, changeFrequency: 'weekly', priority: 0.65 });
         enMlbGameDetailRoutes.push({ url: `${SITE_URL}/en/mlb/games/${g.game_date}/${slug}`, lastModified: lastMod, changeFrequency: 'weekly', priority: 0.6 });
       }
